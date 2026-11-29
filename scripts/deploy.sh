@@ -19,6 +19,8 @@ case "$target" in
     if ! icp network status >/dev/null 2>&1; then
       # The gateway port only comes from icp.yaml, so pick the first free one from
       # 8000 up (e.g. another project's network holds 8000) and write it there.
+      # icp-cli reads it only while starting, so it is removed right after and
+      # icp.yaml stays unchanged in git.
       port=8000
       while (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; do port=$((port + 1)); done
       sed -i '/^    gateway:$/d; /^      port: [0-9]*$/d' icp.yaml
@@ -26,7 +28,10 @@ case "$target" in
         echo "Port 8000 is in use; starting the local network on $port."
         sed -i "/^    mode: managed$/a\\    gateway:\\n      port: $port" icp.yaml
       fi
-      icp network start -d
+      rc=0
+      icp network start -d || rc=$?
+      sed -i '/^    gateway:$/d; /^      port: [0-9]*$/d' icp.yaml
+      [[ "$rc" == 0 ]] || exit "$rc"
     fi
     ;;
   ic)
