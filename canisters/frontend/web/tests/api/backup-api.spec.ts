@@ -4,7 +4,7 @@
 // restored into it. Records come back verbatim, the audit chain verifies, the attachment
 // and personnummer decrypt under the new canister's keys, and the SIE 4 files match.
 import { expect, test } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createActor, Variant_scan_email_upload, type EmployeeInput } from "../../app/bindings/accounting";
 import { createActor as createVault } from "../../app/bindings/vault";
 import { createBackup, readBackup, restoreBackup, seal, sieFile, strength, toJson, unseal, fromJson } from "../../app/admin/accounting/backup";
@@ -24,6 +24,10 @@ const pair = (env: string) => {
   return { acc: createActor(ids.accounting, opts), vault: createVault(ids.vault, opts) };
 };
 const fresh = (env: string) => {
+  // `deploy.sh local` only deploys the `local` pair, and a network reset drops these.
+  const mapping = `${root}/.icp/cache/mappings/${env}.ids.json`;
+  const ids = existsSync(mapping) ? JSON.parse(readFileSync(mapping, "utf8")) : {};
+  if (!ids.accounting || !ids.vault) icp("deploy", "-e", env);
   icp("canister", "install", "vault", "-e", env, "--mode", "reinstall", "-y");
   icp("canister", "install", "accounting", "-e", env, "--mode", "reinstall", "-y", "--args", `(opt principal "${ownerId.getPrincipal().toText()}")`);
   return pair(env);

@@ -29,6 +29,12 @@ let senior: Employee;
 
 test.beforeAll(async () => {
   await ensureOwnerAndYear();
+  if (!ok(await owner.getCompany())) {
+    ok(await owner.setCompany({
+      legalName: "Test AB", orgNr: "556036-0793", vatNr: "SE556036079301", registeredOffice: "Göteborg", street: "Gatan 1",
+      postalCode: "411 01", city: "Göteborg", country: "SE", email: "a@example.se", fSkatt: true,
+    }));
+  }
   const text = fx("agi/allmanna-tabeller-manad-2026.txt");
   const sha = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
   ok(await owner.importTaxTable(2026n, 33n, parseTaxTables(text).get(33)!, sha));

@@ -48,7 +48,8 @@ test("hydrates: language switch navigates client-side", async ({ page }) => {
   await page.evaluate(() => ((window as unknown as { marker: number }).marker = 1));
   await page.getByRole("link", { name: "In English" }).first().click();
   await expect(page).toHaveURL(/\/en\/$/);
-  await expect(page.locator("h1")).toHaveText("Code. Security. Supply.");
+  // Not the text: the cipher effect scrambles it for a while after navigation.
+  await expect(page.locator("h1")).toHaveAccessibleName("Code. Security. Supply.");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   // Same document: React Router handled the click, so hydration worked.
   expect(await page.evaluate(() => (window as unknown as { marker?: number }).marker)).toBe(1);
@@ -79,7 +80,10 @@ test("sitemap and robots", async ({ page }) => {
 test("no third-party requests", async ({ page }) => {
   const hosts = new Set<string>();
   page.on("request", (r) => hosts.add(new URL(r.url()).host));
+  // The form's token call follows a lazy import, so networkidle can come before it.
+  const apiCall = page.waitForRequest((r) => new URL(r.url()).host === "localhost:8000");
   await page.goto("/");
+  await apiCall;
   await page.waitForLoadState("networkidle");
   // The page itself plus the local gateway's API endpoint (icp-api.io on mainnet).
   expect([...hosts].sort()).toEqual(["localhost:8000", "web.local.localhost:8000"]);

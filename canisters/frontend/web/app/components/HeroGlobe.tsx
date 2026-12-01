@@ -128,7 +128,7 @@ function Scene({ size, logo, logoDepth, beacon, onFail, onHover, onLongitude, on
 
   return (
     <canvas ref={ref} aria-hidden="true"
-      className={`hero-globe pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-[1600ms] ${ready ? "" : "opacity-0"}`} />
+      className={`hero-globe pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-[1600ms] motion-reduce:transition-none ${ready ? "" : "opacity-0"}`} />
   );
 }
 

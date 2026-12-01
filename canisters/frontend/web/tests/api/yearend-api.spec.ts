@@ -69,9 +69,9 @@ test("tax: preview from the ledger, fund at most 25 %, no parameters for next ye
 test("closing voucher in series X; the result moves to 2099 and the SRU files follow", async () => {
   let st = ok(await owner.yearEndStatus(fyId));
   if (st.closing.closingVoucherId === undefined) {
-    // A sale of 100 000 kr so there is a result to close.
+    // A sale of 100 000 kr so there is a result to close. On the last day: the VAT tests lock earlier periods.
     ok(await owner.postVoucher({
-      series: "A", eventDate: `${year}-06-30`, description: "Försäljning inför bokslut", attachmentIds: [],
+      series: "A", eventDate: `${year}-12-31`, description: "Försäljning inför bokslut", attachmentIds: [],
       lines: [{ account: 1930n, amount: 12_500_000n }, { account: 3001n, amount: -10_000_000n }, { account: 2611n, amount: -2_500_000n, vatCode: "U25" }],
     }));
     const c = ok(await owner.previewYearEndTax(fyId, { deficitIn: 0n, fund: 0n, otherAdd: 0n, otherDeduct: 0n }));
