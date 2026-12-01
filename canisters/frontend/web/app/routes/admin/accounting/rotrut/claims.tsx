@@ -17,7 +17,7 @@ export default function HusClaims() {
   const x = r.claims;
   const err = useErr();
   const navigate = useNavigate();
-  const { acc, canBook, href } = useAcc();
+  const { acc, canBook, href, inYear } = useAcc();
   const [claims, setClaims] = useState<Claim[] | null>(null);
   const [cases, setCases] = useState<HusCase[]>([]);
   const [name, setName] = useState("");
@@ -75,7 +75,7 @@ export default function HusClaims() {
         </form>
       )}
       {!claims ? <p role="status">{t.common.loading}</p> : (
-        <DataTable rows={claims} rowKey={(c) => String(c.id)} caption={r.tabs.claims} empty={<EmptyState text={x.empty} />}
+        <DataTable rows={claims.filter((c) => !c.submittedDate || inYear(`${c.year}-01-01`, `${c.year}-12-31`))} rowKey={(c) => String(c.id)} caption={r.tabs.claims} empty={<EmptyState text={x.empty} />}
           onOpen={(c) => navigate(href(`/admin/accounting/rot-rut/claims/${c.id}`))}
           columns={[
             { key: "n", title: t.common.name, render: (c) => c.name, value: (c) => c.name },

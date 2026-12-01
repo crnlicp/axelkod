@@ -32,6 +32,9 @@ export default function Overview() {
   useEffect(() => {
     if (!year || !books) { setFacts({ balances: [], opening: new Map(), drafts: [], roles: null, lastBackup: null }); return; }
     let live = true;
+    // Never show one year's figures under another.
+    setFacts(null);
+    setError(null);
     Promise.all([acc.balances(year.id), openingMap(acc, year.id), acc.listDrafts(), ctx.isOwner ? acc.listRoles() : Promise.resolve(null), ctx.isOwner ? lastBackup(acc) : Promise.resolve(null)])
       .then(([b, ib, d, r, lb]) => live && setFacts({ balances: ok(b), opening: ib, drafts: ok(d), roles: r ? ok(r) : null, lastBackup: lb }))
       .catch((e) => live && setError(err(e)));

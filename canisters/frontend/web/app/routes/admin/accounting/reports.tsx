@@ -1,6 +1,6 @@
 // Rapporter & export (A9c): SIE4 per financial year, the behandlingshistorik (checked chain,
 // PDF + CSV), the systemdokumentation PDF, the backup link and where the other reports are.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { AuditEntry } from "../../../bindings/accounting";
 import { ok } from "../../../admin/accounting/api";
@@ -39,6 +39,8 @@ export default function Reports() {
   const ctx = useAcc();
   const { acc, data, href, isOwner } = ctx;
   const [yearId, setYearId] = useState<string>(ctx.year ? String(ctx.year.id) : "");
+  const selectedId = ctx.year?.id;
+  useEffect(() => { if (selectedId !== undefined) setYearId(String(selectedId)); }, [selectedId]);
   const [busy, setBusy] = useState(false);
   const [log, setLog] = useState<Log | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);

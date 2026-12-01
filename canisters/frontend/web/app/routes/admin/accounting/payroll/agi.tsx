@@ -22,7 +22,7 @@ export default function Agi() {
   const t = useAccT();
   const x = t.payroll.agi;
   const err = useErr();
-  const { acc, role, data } = useAcc();
+  const { acc, role, data, inYear } = useAcc();
   const { t: at } = useAdminLang();
   const [returns, setReturns] = useState<AgiReturn[] | null>(null);
   const [runs, setRuns] = useState<RunSummary[]>([]);
@@ -37,6 +37,7 @@ export default function Agi() {
     setReturns(ok(a)); setRuns(ok(r)); setEmployees(ok(e));
   }, [acc]);
   useEffect(() => { void load().catch((e) => setStatus({ ok: false, text: err(e) })); }, [load, err]);
+  const shown = (returns ?? []).filter((a) => inYear(`${a.period.slice(0, 4)}-${a.period.slice(4)}-01`));
   const can = canPayroll(role);
   const periodRuns = useMemo(() => runs.filter((r) => r.period === period && r.status !== RunStatus.draft), [runs, period]);
 
@@ -78,9 +79,9 @@ export default function Agi() {
           <p className="text-sm sm:col-span-4">{x.fileIntro}</p>
         </div>
       )}
-      {!returns ? <p role="status">{t.common.loading}</p> : returns.length === 0 ? <EmptyState text={x.empty} /> : (
+      {!returns ? <p role="status">{t.common.loading}</p> : shown.length === 0 ? <EmptyState text={x.empty} /> : (
         <ul className="space-y-3">
-          {returns.map((a) => {
+          {shown.map((a) => {
             const [y, m] = [Number(a.period.slice(0, 4)), Number(a.period.slice(4))];
             return (
               <li key={String(a.id)} className="card space-y-3">

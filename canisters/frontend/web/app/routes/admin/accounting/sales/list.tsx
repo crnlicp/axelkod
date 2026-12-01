@@ -19,7 +19,7 @@ export default function SalesList() {
   const t = useAccT();
   const s = t.sales;
   const err = useErr();
-  const { acc, href, canBook } = useAcc();
+  const { acc, href, canBook, inYear } = useAcc();
   const navigate = useNavigate();
   const location = useLocation();
   const quotes = useMatches().some((m) => m.id === "acc-quotes");
@@ -48,9 +48,9 @@ export default function SalesList() {
     return () => { live = false; };
   }, [acc, quotes, err]);
 
-  const shown = useMemo(() => (docs ?? []).filter((d) =>
+  const shown = useMemo(() => (docs ?? []).filter((d) => inYear(d.issueDate)).filter((d) =>
     filter === "all" ? true : filter === "credit" ? d.kind === DocKind.creditNote : filter === "overdue" ? d.status.__kind__ === "overdue" : d.kind === DocKind.invoice && d.balance > 0n,
-  ), [docs, filter]);
+  ), [docs, filter, inYear]);
 
   const kind = quotes ? "quote" : "invoice";
   const newBtn = canBook ? (

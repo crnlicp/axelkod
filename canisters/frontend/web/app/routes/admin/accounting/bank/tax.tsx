@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { TaxKind, type TaxEntry, type TaxSummary } from "../../../../bindings/accounting";
-import { ok } from "../../../../admin/accounting/api";
+import { allPages, ok } from "../../../../admin/accounting/api";
 import { today, useAcc, useAccT, useErr } from "../../../../admin/accounting/context";
 import { useCrumbs } from "../../../../admin/accounting/crumbs";
 import { guessTaxKind } from "../../../../admin/accounting/purchases";
@@ -21,7 +21,7 @@ export default function Tax() {
   const b = t.bank;
   const x = b.tax;
   const err = useErr();
-  const { acc, canBook, href } = useAcc();
+  const { acc, canBook, href, inYear } = useAcc();
   const [rows, setRows] = useState<TaxEntry[] | null>(null);
   const [sum, setSum] = useState<TaxSummary | null>(null);
   const [act, setAct] = useState<TaxEntry | null>(null);
@@ -29,7 +29,7 @@ export default function Tax() {
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   useCrumbs([{ label: b.title, to: "/admin/accounting/bank" }, { label: b.tabs.tax }]);
   const load = useCallback(async () => {
-    setRows(ok(await acc.listTaxEntries(0n, 500n)).items);
+    setRows(await allPages((off) => acc.listTaxEntries(off, 500n)));
     setSum(ok(await acc.taxAccountSummary()));
   }, [acc]);
   useEffect(() => { void load().catch((e) => setStatus({ ok: false, text: err(e) })); }, [load, err]);
@@ -50,7 +50,7 @@ export default function Tax() {
         </dl>
       )}
       {!rows ? <p role="status">{t.common.loading}</p> : (
-        <DataTable rows={rows} rowKey={(e) => String(e.id)} caption={b.tabs.tax} csvName="skattekonto" empty={<EmptyState text={x.empty} />}
+        <DataTable rows={rows.filter((e) => inYear(e.date))} rowKey={(e) => String(e.id)} caption={b.tabs.tax} csvName="skattekonto" empty={<EmptyState text={x.empty} />}
           columns={[
             { key: "d", title: b.date, render: (e) => e.date, value: (e) => e.date },
             { key: "t", title: b.text, render: (e) => e.text, value: (e) => e.text },

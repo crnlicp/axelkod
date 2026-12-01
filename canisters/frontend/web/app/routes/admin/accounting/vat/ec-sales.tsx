@@ -22,12 +22,16 @@ export default function EcSales() {
   const x = v.ecSales;
   const err = useErr();
   const ctx = useAcc();
-  const { acc, data, canBook } = ctx;
+  const { acc, data, canBook, year, inYear } = ctx;
   const { t: at } = useAdminLang();
   const [params, setParams] = useSearchParams();
   const quarterly = params.get("k") === "q";
-  const periods = useMemo(() => eslPeriods(quarterly, today()), [quarterly]);
-  const selected = periods.find((p) => p.from === params.get("p")) ?? periods[1] ?? periods[0];
+  const periods = useMemo(() => {
+    const last = year && year.end < today() ? year.end : today();
+    // 18 months is the longest fiscal year, plus one when it starts mid-quarter.
+    return eslPeriods(quarterly, last, 19).filter((p) => inYear(p.from, p.to));
+  }, [quarterly, year, inYear]);
+  const selected = periods.find((p) => p.from === params.get("p")) ?? periods.find((p) => p.to < today()) ?? periods[0];
   const [preview, setPreview] = useState<EslPreview | null>(null);
   const [contact, setContact] = useState({ name: "", phone: data?.company?.phone ?? "", email: data?.company?.email ?? "", receipt: "" });
   const [busy, setBusy] = useState(false);
@@ -36,10 +40,14 @@ export default function EcSales() {
 
   const load = useCallback(async () => {
     setPreview(null);
+    if (!selected) return;
     setPreview(ok(await acc.ecSalesPreview(selected.from, selected.to)));
-  }, [acc, selected.from, selected.to]);
+  }, [acc, selected?.from, selected?.to]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { void load().catch((e) => setStatus({ ok: false, text: err(e) })); }, [load, err]);
 
+  if (!selected) return <><PageHead title={v.title}><SectionTabs {...vatTabs(v)} /></PageHead><EmptyState text={v.noPeriodsYear} /></>;
+
+  const { from, to } = selected;
   const filed = preview?.filed;
   const rows = preview?.rows ?? [];
   const hasGoods = rows.some((r) => r.goods !== 0n);
@@ -50,7 +58,7 @@ export default function EcSales() {
   async function markFiled() {
     setBusy(true);
     try {
-      ok(await acc.fileEcSalesList({ from: selected.from, to: selected.to, contactName: contact.name, phone: contact.phone, email: contact.email.trim() || undefined, receiptRef: contact.receipt.trim() || undefined }));
+      ok(await acc.fileEcSalesList({ from, to, contactName: contact.name, phone: contact.phone, email: contact.email.trim() || undefined, receiptRef: contact.receipt.trim() || undefined }));
       setStatus({ ok: true, text: x.filedDone });
       await load();
     } catch (e) { setStatus({ ok: false, text: err(e) }); } finally { setBusy(false); }
@@ -62,11 +70,11 @@ export default function EcSales() {
       <p className="mb-4 text-sm text-muted">{x.intro}</p>
       <div className="mb-4 flex flex-wrap items-end gap-4">
         <div><label htmlFor="esl-kind" className={label}>{x.periodKind}</label>
-          <select id="esl-kind" className={input} value={quarterly ? "q" : "m"} onChange={(e) => setParams(e.target.value === "q" ? { k: "q" } : {})}>
+          <select id="esl-kind" className={input} value={quarterly ? "q" : "m"} onChange={(e) => setParams((q) => { q.delete("p"); if (e.target.value === "q") q.set("k", "q"); else q.delete("k"); return q; })}>
             <option value="m">{x.monthly}</option><option value="q">{x.quarterly}</option>
           </select></div>
         <div><label htmlFor="esl-period" className={label}>{v.period}</label>
-          <select id="esl-period" className={input} value={selected.from} onChange={(e) => setParams({ ...(quarterly ? { k: "q" } : {}), p: e.target.value })}>
+          <select id="esl-period" className={input} value={selected.from} onChange={(e) => setParams((q) => { q.set("p", e.target.value); return q; })}>
             {periods.map((p) => <option key={p.from} value={p.from}>{p.label} ({v.due} {p.due})</option>)}
           </select></div>
       </div>

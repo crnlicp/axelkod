@@ -32,7 +32,7 @@ export default function AssetRegister() {
   const g = x.register;
   const err = useErr();
   const ctx = useAcc();
-  const { acc, canBook, data, year } = ctx;
+  const { acc, canBook, data, year, inYear } = ctx;
   const [rows, setRows] = useState<AssetView[] | null>(null);
   const [runs, setRuns] = useState<DepRun[]>([]);
   const [limit, setLimit] = useState<{ year: bigint; limit: bigint } | null>(null);
@@ -54,6 +54,7 @@ export default function AssetRegister() {
   useEffect(() => { void load().catch((e) => setStatus({ ok: false, text: err(e) })); }, [load, err]);
 
   const byId = useMemo(() => new Map((rows ?? []).map((a) => [a.id, a])), [rows]);
+  const yearRuns = runs.filter((r) => inYear(`${r.period}-01`));
   const startMonth = Number(year?.start.slice(5, 7) ?? 1);
   const fail = (e: unknown) => setStatus({ ok: false, text: err(e) });
   const refOf = async (id: bigint) => { const v = ok(await acc.getVoucher(id)); return voucherRef(v.series, v.number); };
@@ -150,7 +151,7 @@ export default function AssetRegister() {
               </tbody>
             </table>
           ))}
-          {runs.length > 0 && <p className="text-sm text-muted">{x.run.history}: {runs.slice(0, 12).map((r) => r.period).join(", ")}</p>}
+          {yearRuns.length > 0 && <p className="text-sm text-muted">{x.run.history}: {yearRuns.slice(0, 12).map((r) => r.period).join(", ")}</p>}
         </section>
       )}
 

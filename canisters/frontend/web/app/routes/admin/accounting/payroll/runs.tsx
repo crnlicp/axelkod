@@ -19,7 +19,7 @@ export default function PayRuns() {
   const x = t.payroll.runs;
   const err = useErr();
   const navigate = useNavigate();
-  const { acc, role, href, data } = useAcc();
+  const { acc, role, href, data, inYear } = useAcc();
   const [rows, setRows] = useState<RunSummary[] | null>(null);
   const [date, setDate] = useState(today().slice(0, 8) + "25");
   const [busy, setBusy] = useState(false);
@@ -55,7 +55,7 @@ export default function PayRuns() {
         </form>
       )}
       {!rows ? <p role="status">{t.common.loading}</p> : (
-        <DataTable rows={rows} rowKey={(r) => String(r.id)} caption={t.payroll.tabs.runs} empty={<EmptyState text={x.empty} />}
+        <DataTable rows={rows.filter((r) => inYear(r.paymentDate))} rowKey={(r) => String(r.id)} caption={t.payroll.tabs.runs} empty={<EmptyState text={x.empty} />}
           onOpen={(r) => navigate(href(`/admin/accounting/payroll/runs/${r.id}`))}
           columns={[
             { key: "p", title: x.period, render: (r) => r.period, value: (r) => r.period },

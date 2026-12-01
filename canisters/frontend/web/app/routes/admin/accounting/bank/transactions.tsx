@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { BankAccount, BankTx, Suggestion } from "../../../../bindings/accounting";
-import { AccountingError, ok } from "../../../../admin/accounting/api";
+import { AccountingError, allPages, ok } from "../../../../admin/accounting/api";
 import { useAcc, useAccT, useErr } from "../../../../admin/accounting/context";
 import { useCrumbs } from "../../../../admin/accounting/crumbs";
 import { AccountPicker } from "../../../../admin/accounting/ui/AccountPicker";
@@ -16,7 +16,7 @@ export default function Transactions() {
   const t = useAccT();
   const b = t.bank;
   const err = useErr();
-  const { acc, canBook, href } = useAcc();
+  const { acc, canBook, href, inYear } = useAcc();
   const [accounts, setAccounts] = useState<BankAccount[]>([]);
   const [accountId, setAccountId] = useState<bigint | null>(null);
   const [all, setAll] = useState(false);
@@ -32,7 +32,7 @@ export default function Transactions() {
 
   const load = useCallback(async (keep?: bigint | null) => {
     if (accountId === null) { setRows([]); return; }
-    const items = ok(await acc.listBankTxs(accountId, !all, 0n, 500n)).items;
+    const items = await allPages((off) => acc.listBankTxs(accountId, !all, off, 500n));
     setRows(items);
     const open = items.filter((x) => !x.match);
     setSel((c) => (keep !== undefined ? keep : c !== null && items.some((x) => x.id === c) ? c : open[0]?.id ?? null));
@@ -41,15 +41,17 @@ export default function Transactions() {
 
   async function matched(id: bigint) {
     setStatus({ ok: true, text: b.match.done });
-    const items = ok(await acc.listBankTxs(accountId!, !all, 0n, 500n)).items;
+    const items = await allPages((off) => acc.listBankTxs(accountId!, !all, off, 500n));
     setRows(items);
     const open = items.filter((x) => !x.match);
     const i = open.findIndex((x) => x.id > id);
     setSel((open[i] ?? open[0])?.id ?? null);
   }
 
-  const current = rows?.find((x) => x.id === sel) ?? null;
-  const unmatched = rows?.filter((x) => !x.match).length ?? 0;
+  const shown = rows?.filter((x) => inYear(x.date));
+  // The selected row can be in another year: fall back to the first open one shown.
+  const current = shown?.find((x) => x.id === sel) ?? shown?.find((x) => !x.match) ?? null;
+  const unmatched = shown?.filter((x) => !x.match).length ?? 0;
 
   return (
     <>
@@ -64,13 +66,13 @@ export default function Transactions() {
         <label className="flex items-center gap-2"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> {b.showAll}</label>
         {rows && <StatusChip tone={unmatched ? "warn" : "good"}>{b.unmatched(unmatched)}</StatusChip>}
       </div>
-      {!rows ? <p role="status">{t.common.loading}</p> : rows.length === 0 ? <EmptyState text={b.empty} action={<Link to={href("/admin/accounting/bank/import")} className="btn btn-primary">{b.tabs.import}</Link>} /> : (
+      {!shown ? <p role="status">{t.common.loading}</p> : shown.length === 0 ? <EmptyState text={b.empty} action={<Link to={href("/admin/accounting/bank/import")} className="btn btn-primary">{b.tabs.import}</Link>} /> : (
         <div className="grid gap-6 lg:grid-cols-2">
           <ul aria-label={b.tabs.transactions} className="card max-h-[70vh] divide-y divide-border overflow-y-auto p-0">
-            {rows.map((x) => (
+            {shown.map((x) => (
               <li key={String(x.id)}>
-                <button type="button" aria-pressed={x.id === sel} onClick={() => setSel(x.id)}
-                  className={`flex w-full items-start justify-between gap-3 px-4 py-3 text-left hover:bg-surface-strong ${x.id === sel ? "bg-[var(--brand-soft)]" : ""}`}>
+                <button type="button" aria-pressed={x.id === current?.id} onClick={() => setSel(x.id)}
+                  className={`flex w-full items-start justify-between gap-3 px-4 py-3 text-left hover:bg-surface-strong ${x.id === current?.id ? "bg-[var(--brand-soft)]" : ""}`}>
                   <span><span className="block text-sm text-muted">{x.date}</span><span className="block">{x.text}</span>{x.reference && <span className="block text-xs text-muted">{x.reference}</span>}</span>
                   <span className="text-right"><span className={x.amount < 0n ? "" : "text-accent"}><Money ore={x.amount} /></span>
                     {x.match && <span className="mt-1 block"><StatusChip tone="good">{b.match.kinds[x.match.kind.__kind__]}</StatusChip></span>}</span>

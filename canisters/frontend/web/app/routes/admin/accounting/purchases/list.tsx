@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useMatches } from "react-router";
 import { PurchaseKind, type PurchaseView } from "../../../../bindings/accounting";
-import { ok } from "../../../../admin/accounting/api";
+import { allPages, ok } from "../../../../admin/accounting/api";
 import { today, useAcc, useAccT, useErr } from "../../../../admin/accounting/context";
 import { useCrumbs } from "../../../../admin/accounting/crumbs";
 import { DataTable } from "../../../../admin/accounting/ui/DataTable";
@@ -20,13 +20,13 @@ export default function PurchaseList() {
   const p = t.purchases;
   const l = p.list;
   const err = useErr();
-  const { acc, canBook } = useAcc();
+  const { acc, canBook, inYear } = useAcc();
   const [rows, setRows] = useState<PurchaseView[] | null>(null);
   const [paying, setPaying] = useState<PurchaseView | null>(null);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const kinds = receipts ? [PurchaseKind.receipt, PurchaseKind.expenseClaim] : [PurchaseKind.supplierInvoice, PurchaseKind.creditNote];
   useCrumbs([{ label: p.title, to: "/admin/accounting/purchases" }, { label: receipts ? p.tabs.receipts : p.tabs.invoices }]);
-  const load = useCallback(() => acc.listPurchases(kinds, 0n, 200n).then((r) => setRows(ok(r).items)).catch((e) => setStatus({ ok: false, text: err(e) })),
+  const load = useCallback(() => allPages((off) => acc.listPurchases(kinds, off, 200n)).then(setRows).catch((e) => setStatus({ ok: false, text: err(e) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [acc, err, receipts]);
   useEffect(() => { setRows(null); void load(); }, [load]);
@@ -35,7 +35,7 @@ export default function PurchaseList() {
     <>
       <PageHead title={p.title}><SectionTabs {...purchaseTabs(p)} /></PageHead>
       {!rows ? <p role="status">{t.common.loading}</p> : (
-        <DataTable rows={rows} rowKey={(x) => String(x.purchase.id)} caption={receipts ? p.tabs.receipts : p.tabs.invoices} csvName={receipts ? "kvitton" : "leverantorsfakturor"}
+        <DataTable rows={rows.filter((x) => inYear(x.purchase.docDate))} rowKey={(x) => String(x.purchase.id)} caption={receipts ? p.tabs.receipts : p.tabs.invoices} csvName={receipts ? "kvitton" : "leverantorsfakturor"}
           empty={<EmptyState text={receipts ? l.emptyReceipts : l.emptyInvoices} />}
           columns={[
             { key: "d", title: l.date, render: (x) => x.purchase.docDate, value: (x) => x.purchase.docDate },

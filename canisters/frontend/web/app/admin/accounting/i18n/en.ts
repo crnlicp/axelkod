@@ -173,7 +173,7 @@ const en: AccDict = {
     afterEnd: "Available when the period has ended.", 
     title: "VAT", tabs: { returns: "VAT return", ecSales: "EU sales list" },
     intro: "The boxes are computed from the ledger through the accounts' VAT codes, so manual vouchers count too. Öre are dropped in each box.",
-    periods: "Periods", period: "Period", due: "Due", status: "Status", noPeriods: "Add a fiscal year first.",
+    periods: "Periods", period: "Period", due: "Due", status: "Status", noPeriodsYear: "No periods to report in the selected year yet.", noPeriods: "Add a fiscal year first.",
     state: { open: "Open", locked: "Locked", filed: "Filed", paid: "Paid", late: "Late" } as Record<string, string>,
     steps: { check: "Check", lock: "Lock and book settlement", file: "Download file", filed: "Mark as filed", pay: "Register payment" },
     warnings: {

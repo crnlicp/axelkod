@@ -171,7 +171,7 @@ const sv = {
     afterEnd: "Kan göras när perioden har slutat.", 
     title: "Moms", tabs: { returns: "Momsdeklaration", ecSales: "Periodisk sammanställning" },
     intro: "Rutorna räknas fram ur bokföringen via kontonas momskoder, så även manuella verifikationer kommer med. Ören tas bort i varje ruta.",
-    periods: "Perioder", period: "Period", due: "Sista dag", status: "Status", noPeriods: "Lägg upp ett räkenskapsår först.",
+    periods: "Perioder", period: "Period", due: "Sista dag", status: "Status", noPeriodsYear: "Inga perioder att redovisa i det valda året ännu.", noPeriods: "Lägg upp ett räkenskapsår först.",
     state: { open: "Öppen", locked: "Låst", filed: "Inlämnad", paid: "Betald", late: "Försenad" } as Record<string, string>,
     steps: { check: "Kontrollera", lock: "Lås och bokför avräkning", file: "Ladda ner fil", filed: "Markera inlämnad", pay: "Registrera betalning" },
     warnings: {

@@ -23,7 +23,7 @@ export default function HusCases() {
   const err = useErr();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const { acc, canBook, data, href } = useAcc();
+  const { acc, canBook, data, href, inYear } = useAcc();
   const [ready, setReady] = useState<HusReady[] | null>(null);
   const [cases, setCases] = useState<HusCase[] | null>(null);
   const [open, setOpen] = useState<HusReady | null>(null);
@@ -51,6 +51,8 @@ export default function HusCases() {
     }).catch((e) => setStatus({ ok: false, text: err(e) }));
   }, [load, err]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const clearInvoice = () => setParams((p) => { p.delete("invoice"); return p; }, { replace: true });
+
   async function create() {
     if (!open) return;
     setBusy(true);
@@ -59,7 +61,7 @@ export default function HusCases() {
         salesDocId: open.salesDocId, hours: open.work.map((w) => ({ workType: w, hours: BigInt(Math.max(0, Math.ceil(Number((hours[w] ?? "").replace(",", ".")) || 0))) })), ...flags,
       }));
       setOpen(null);
-      setParams({}, { replace: true });
+      clearInvoice();
       setStatus({ ok: true, text: x.created });
       await load();
     } catch (e) { setStatus({ ok: false, text: err(e) }); } finally { setBusy(false); }
@@ -70,6 +72,8 @@ export default function HusCases() {
   }
 
   const now = today();
+  // Cases still to be claimed or decided stay visible in every year (they have a deadline).
+  const shown = (cases ?? []).filter((c) => c.status === CaseStatus.draft || c.status === CaseStatus.claimed || inYear(c.paymentDate));
   return (
     <>
       <PageHead title={r.title}><SectionTabs {...rotRutTabs(r)} /></PageHead>
@@ -91,7 +95,7 @@ export default function HusCases() {
 
       <h2 className="mb-2 mt-8 text-2xl">{r.tabs.cases}</h2>
       {!cases ? <p role="status">{t.common.loading}</p> : (
-        <DataTable rows={cases} rowKey={(c) => String(c.id)} caption={r.tabs.cases} empty={<EmptyState text={x.empty} />}
+        <DataTable rows={shown} rowKey={(c) => String(c.id)} caption={r.tabs.cases} empty={<EmptyState text={x.empty} />}
           columns={[
             { key: "n", title: x.invoice, render: (c) => String(c.invoiceNumber), value: (c) => c.invoiceNumber },
             { key: "k", title: r.editor.kind, render: (c) => r.kind[c.kind], value: (c) => c.kind },
@@ -109,7 +113,7 @@ export default function HusCases() {
           ]} />
       )}
 
-      <Dialog open={!!open} onClose={() => { setOpen(null); setParams({}, { replace: true }); }} title={x.dialog}
+      <Dialog open={!!open} onClose={() => { setOpen(null); clearInvoice(); }} title={x.dialog}
         footer={<button type="button" className="btn btn-primary" disabled={busy} onClick={() => void create()}>{x.create}</button>}>
         {open && <div className="space-y-4">
           <p className="text-sm">{x.invoice} {String(open.number)} · {open.customerName} · {r.kind[open.kind]}</p>

@@ -5,6 +5,7 @@ import {
   Role, type Account, type AccountingSettings, type CompanyProfile, type FiscalYear, type Series, type VatCode,
 } from "../../bindings/accounting";
 import { useAdminLang } from "../i18n";
+import { AccModulesCtx } from "../session";
 import { errText, ok, type Accounting, type Vault } from "./api";
 import en from "./i18n/en";
 import sv, { type AccDict } from "./i18n/sv";
@@ -28,6 +29,8 @@ export type AccContext = AccSession & {
   /** The fiscal year chosen in the top bar (?ar=), or the one containing today. */
   year: FiscalYear | null;
   setYear: (y: FiscalYear) => void;
+  /** Whether a date, or any day of a period (from–to), is in the selected year. */
+  inYear: (from: string, to?: string) => boolean;
   /** A path inside Ekonomi that keeps the selected year (?ar=). */
   href: (path: string) => string;
   accountName: (n: bigint | number) => string;
@@ -86,6 +89,9 @@ export function AccProvider({ session, children }: { session: AccSession; childr
 
   useEffect(() => { void reload(); }, [reload]);
 
+  const onModules = useContext(AccModulesCtx);
+  useEffect(() => { if (data) onModules(data.settings.modules); }, [data, onModules]);
+
   const value = useMemo<AccContext>(() => {
     const years = data?.years ?? [];
     const key = params.get("ar");
@@ -95,6 +101,7 @@ export function AccProvider({ session, children }: { session: AccSession; childr
     return {
       ...session, data, loadError, reload, year,
       setYear: (y) => setParams((p) => { p.set("ar", yearKey(y)); return p; }),
+      inYear: (from, to = from) => !year || (from <= year.end && to >= year.start),
       href: (path) => (key ? `${path}${path.includes("?") ? "&" : "?"}ar=${encodeURIComponent(key)}` : path),
       accountName: (n) => names.get(Number(n)) ?? "",
       canBook: role === Role.owner || role === Role.bookkeeper,

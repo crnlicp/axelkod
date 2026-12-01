@@ -30,6 +30,16 @@ export function ok<T>(r: R<T>): T {
   return r.ok;
 }
 
+/** Every item of a paged list. The canister caps the page size, so the offset follows what came back. */
+export async function allPages<T>(fetch: (offset: bigint) => Promise<R<{ items: T[]; total: bigint }>>): Promise<T[]> {
+  const out: T[] = [];
+  for (;;) {
+    const page = ok(await fetch(BigInt(out.length)));
+    out.push(...page.items);
+    if (out.length >= Number(page.total) || page.items.length === 0) return out;
+  }
+}
+
 export type ErrTexts = {
   notAuthorized: string; notFound: string; lastOwner: string;
   invalid: (field: string) => string; conflict: (m: string) => string; locked: (m: string) => string;

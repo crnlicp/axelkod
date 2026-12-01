@@ -34,14 +34,14 @@ export default function VatReturns() {
   const v = t.vat;
   const err = useErr();
   const ctx = useAcc();
-  const { acc, data, canBook } = ctx;
+  const { acc, data, canBook, inYear } = ctx;
   const [params, setParams] = useSearchParams();
   const [returns, setReturns] = useState<VatReturn[] | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [step, setStep] = useState<string | null>(null);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const now = today();
-  const periods = useMemo(() => (data ? vatPeriods(data.settings.vatPeriod, data.years, now, true) : []), [data, now]);
+  const periods = useMemo(() => (data ? vatPeriods(data.settings.vatPeriod, data.years, now, true).filter((p) => inYear(p.from, p.to)) : []), [data, now, inYear]);
   const selected = periods.find((p) => p.from === params.get("p")) ?? periods.find((p) => p.to < now) ?? periods[0];
   useCrumbs([{ label: v.title, to: "/admin/accounting/vat" }, { label: v.tabs.returns }]);
 
@@ -74,7 +74,7 @@ export default function VatReturns() {
     <>
       <PageHead title={v.title}><SectionTabs {...vatTabs(v)} /></PageHead>
       <p className="mb-4 text-sm text-muted">{v.intro}</p>
-      {!periods.length ? <EmptyState text={v.noPeriods} /> : !returns ? <p role="status">{t.common.loading}</p> : (
+      {!periods.length ? <EmptyState text={data?.years.length ? v.noPeriodsYear : v.noPeriods} /> : !returns ? <p role="status">{t.common.loading}</p> : (
         <div className="grid items-start gap-6 lg:grid-cols-[17rem_1fr]">
           <nav aria-label={v.periods} className="card max-h-[32rem] overflow-y-auto p-2">
             <ul className="space-y-1">
@@ -82,7 +82,7 @@ export default function VatReturns() {
                 const s = stateOf(p, returns.find((x) => x.from === p.from), now);
                 return (
                   <li key={p.from}>
-                    <button type="button" aria-current={p.from === selected?.from ? "true" : undefined} onClick={() => setParams({ p: p.from })}
+                    <button type="button" aria-current={p.from === selected?.from ? "true" : undefined} onClick={() => setParams((q) => { q.set("p", p.from); return q; })}
                       className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left hover:bg-surface-strong aria-[current=true]:bg-[var(--brand-soft)]">
                       <span><span className="block font-medium">{p.label}</span><span className="block text-xs text-muted">{v.due} {p.due}</span></span>
                       <StatusChip tone={tone(s)}>{v.state[s]}</StatusChip>

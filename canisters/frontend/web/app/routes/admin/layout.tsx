@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router";
-import { Role } from "../../bindings/accounting";
+import { Role, type Modules } from "../../bindings/accounting";
 import { ToastProvider } from "../../admin/toast";
 import { AdminLangProvider, useAdminLang, type AdminLang } from "../../admin/i18n";
-import { AccSessionCtx, AdminCtx, useSession, type AdminContext } from "../../admin/session";
+import { AccModulesCtx, AccSessionCtx, AdminCtx, useSession, type AdminContext } from "../../admin/session";
 import type { AccSession } from "../../admin/accounting/context";
 import accSv from "../../admin/accounting/i18n/sv";
 import accEn from "../../admin/accounting/i18n/en";
@@ -240,12 +240,8 @@ function AdminRoot() {
   const accSession = session.state === "admin" ? session.accounting : null;
   const acc = useMemo<AccSession | null>(() => accSession, // eslint-disable-line react-hooks/exhaustive-deps
     [accSession?.principal, accSession?.role]);
-  // The module flags (D7); re-read on navigation so turning one on in settings shows it.
-  const [modules, setModules] = useState({ payroll: false, rotRut: false });
-  useEffect(() => {
-    if (!acc || !pathname.startsWith("/admin/accounting")) return;
-    acc.acc.getSettings().then((r) => { if (r.__kind__ === "ok") setModules({ payroll: r.ok.settings.modules.payroll, rotRut: r.ok.settings.modules.rotRut }); }).catch(() => {});
-  }, [acc, pathname]);
+  // The module flags (D7), reported by Ekonomi when its settings load or change.
+  const [modules, setModules] = useState<Modules>({ payroll: false, rotRut: false, inventory: false });
 
   if (session.state === "loading") {
     return <Shell><p role="status">{t.loading}</p></Shell>;
@@ -280,13 +276,13 @@ function AdminRoot() {
 
   return (
     <AdminCtx.Provider value={ctx}>
-      <AccSessionCtx.Provider value={acc}>
+      <AccSessionCtx.Provider value={acc}><AccModulesCtx.Provider value={setModules}>
         <AdminShell groups={groups} workspace={workspace} both={!!session.site && !!acc} onSignOut={() => void signOut()}>
           {workspace === "accounting" && !acc
             ? <div className="mx-auto max-w-6xl"><RequestAccess principal={session.principal} title={a.noAccess} lead={a.noAccess} body={a.noAccessBody} /></div>
             : <Outlet />}
         </AdminShell>
-      </AccSessionCtx.Provider>
+      </AccModulesCtx.Provider></AccSessionCtx.Provider>
     </AdminCtx.Provider>
   );
 }

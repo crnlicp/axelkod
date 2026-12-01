@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import type { Identity } from "@icp-sdk/core/agent";
 import type { Site } from "../bindings/site";
 import { accountingActors } from "./accounting/api";
+import type { Modules } from "../bindings/accounting";
 import type { AccSession } from "./accounting/context";
 import { forgetKeys } from "./accounting/keycache";
 import { adminActor, authClient } from "./auth";
@@ -65,6 +66,9 @@ export function useSession() {
 
 /** Ekonomi actors and role for the signed-in user, when they have an accounting role. */
 export const AccSessionCtx = createContext<AccSession | null>(null);
+
+/** Ekonomi reports its module flags here, so the menu shows the same settings as the pages. */
+export const AccModulesCtx = createContext<(m: Modules) => void>(() => {});
 
 export type AdminContext = { actor: Site; identity: Identity; principal: string; refreshUnread: () => void; setUnread: (n: number) => void };
 export const AdminCtx = createContext<AdminContext | null>(null);

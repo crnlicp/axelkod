@@ -27,7 +27,7 @@ export default function Counts() {
   const c = x.count;
   const err = useErr();
   const ctx = useAcc();
-  const { acc, canBook, data } = ctx;
+  const { acc, canBook, data, inYear } = ctx;
   const on = !!data?.settings.modules.inventory;
   const [items, setItems] = useState<StockItem[] | null>(null);
   const [levels, setLevels] = useState<StockLevel[]>([]);
@@ -135,7 +135,7 @@ export default function Counts() {
         </form>
       )}
       <h2 className="mb-2 text-xl">{c.history}</h2>
-      <DataTable rows={counts} rowKey={(k) => String(k.id)} caption={c.history} csvName="inventeringar" empty={<EmptyState text={c.empty} />}
+      <DataTable rows={counts.filter((k) => inYear(k.date))} rowKey={(k) => String(k.id)} caption={c.history} csvName="inventeringar" empty={<EmptyState text={c.empty} />}
         columns={[
           { key: "d", title: t.common.date, render: (k) => k.date, value: (k) => k.date },
           { key: "c", title: c.cost, align: "right", render: (k) => <Money ore={k.cost} />, value: (k) => k.cost },
