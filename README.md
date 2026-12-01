@@ -44,8 +44,12 @@ scripts/deploy.sh local      # starts the local network, deploys, wires admin pe
 ## Tests
 
 ```bash
-npm run test:backend         # mops test: validation, settings, inbox, retention, CSV, HMAC, form token, limits
-npm run test:e2e             # Playwright against the local deployment (deploy first)
+npm test                     # everything: backend, then frontend
+npm run test:backend         # mops test for all canisters; one: test:backend:site, :accounting or :vault
+npm run test:frontend        # all Playwright tests (same as test:e2e); deploy locally first
+npm run test:frontend:unit   # unit tests only (the shared setup still needs the local network)
+npm run test:frontend:api    # canister API tests only
+npm run test:frontend:e2e    # browser tests only
 ```
 
 The e2e suite covers accessibility (axe, both themes), CSP and headers, SEO tags, the contact form, local II sign-in and every admin page, and a deploy-time SEO bake (`tests/api/seo-bake.spec.ts` runs `icp deploy web`). Tests share the local canister, so they run one at a time.

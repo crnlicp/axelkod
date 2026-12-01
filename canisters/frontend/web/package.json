@@ -6,6 +6,9 @@
     "dev": "react-router dev",
     "build": "react-router build && node scripts/postbuild.mjs",
     "typecheck": "react-router typegen && tsc",
+    "test:unit": "playwright test tests/unit/",
+    "test:api": "playwright test tests/api/",
+    "test:browser": "playwright test tests/e2e/",
     "test:e2e": "playwright test",
     "brand-assets": "node scripts/generate-brand-assets.mjs",
     "grant:local": "node scripts/grant-local.mjs"

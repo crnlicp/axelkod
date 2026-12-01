@@ -6,6 +6,9 @@
     "dev": "pnpm --filter web dev",
     "build": "pnpm --filter web build",
     "typecheck": "pnpm --filter web typecheck",
+    "test:unit": "pnpm --filter web test:unit",
+    "test:api": "pnpm --filter web test:api",
+    "test:browser": "pnpm --filter web test:browser",
     "test:e2e": "pnpm --filter web test:e2e",
     "grant:local": "pnpm --filter web grant:local"
   }
