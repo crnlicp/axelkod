@@ -44,7 +44,7 @@ scripts/deploy.sh local      # starts the local network, deploys, wires admin pe
 ## Tests
 
 ```bash
-npm test                     # everything: backend, then frontend
+npm run test:all             # everything: backend, then frontend (same as npm test)
 npm run test:backend         # mops test for all canisters; one: test:backend:site, :accounting or :vault
 npm run test:frontend        # all Playwright tests (same as test:e2e); deploy locally first
 npm run test:frontend:unit   # unit tests only (the shared setup still needs the local network)

@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "install:all": "pnpm --dir canisters/frontend install --frozen-lockfile && for c in site accounting vault; do (cd canisters/backend/$c && mops install) || exit 1; done",
-    "test": "npm run test:backend && npm run test:frontend",
+    "test": "npm run test:all",
+    "test:all": "npm run test:backend && npm run test:frontend",
     "check": "for c in site accounting vault; do (cd canisters/backend/$c && mops check) || exit 1; done",
     "test:backend": "for c in site accounting vault; do (cd canisters/backend/$c && mops test) || exit 1; done",
     "test:backend:site": "cd canisters/backend/site && mops test",
