@@ -77,16 +77,18 @@ test("sitemap and robots", async ({ page }) => {
   expect(await (await page.goto("/robots.txt"))!.text()).toContain(`Sitemap: ${SITE}/sitemap.xml`);
 });
 
-test("no third-party requests", async ({ page }) => {
+test("no third-party requests", async ({ page, baseURL }) => {
+  const site = new URL(baseURL!);
+  const api = `localhost:${site.port}`;
   const hosts = new Set<string>();
   page.on("request", (r) => hosts.add(new URL(r.url()).host));
   // The form's token call follows a lazy import, so networkidle can come before it.
-  const apiCall = page.waitForRequest((r) => new URL(r.url()).host === "localhost:8000");
+  const apiCall = page.waitForRequest((r) => new URL(r.url()).host === api);
   await page.goto("/");
   await apiCall;
   await page.waitForLoadState("networkidle");
   // The page itself plus the local gateway's API endpoint (icp-api.io on mainnet).
-  expect([...hosts].sort()).toEqual(["localhost:8000", "web.local.localhost:8000"]);
+  expect([...hosts].sort()).toEqual([api, site.host]);
 });
 
 test("a product card with a background runs its simulation", async ({ page }) => {

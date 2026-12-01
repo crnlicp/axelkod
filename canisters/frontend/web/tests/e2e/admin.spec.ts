@@ -20,7 +20,7 @@ test("/admin/* is served by the admin shell; unknown admin paths render the 404 
   await expect(page.getByRole("heading", { name: "Sidan hittades inte" })).toBeVisible();
 });
 
-test("sign-in uses id.ai by default, the local test II only when opted in", async ({ page, context }) => {
+test("sign-in uses id.ai by default, the local test II only when opted in", async ({ page, context, baseURL }) => {
   await page.goto("/admin");
   // Asserted on the request: id.ai itself may be unreachable from the test machine.
   const [request, idai] = await Promise.all([
@@ -37,7 +37,7 @@ test("sign-in uses id.ai by default, the local test II only when opted in", asyn
     context.waitForEvent("page"),
     page.getByRole("button", { name: "Logga in med Internet Identity" }).click(),
   ]);
-  await expect(popup).toHaveURL("http://id.ai.localhost:8000/authorize");
+  await expect(popup).toHaveURL(`http://id.ai.localhost:${new URL(baseURL!).port}/authorize`);
   await expect(popup.getByText("to continue to web.local.localhost")).toBeVisible();
 });
 
