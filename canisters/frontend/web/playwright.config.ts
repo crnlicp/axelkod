@@ -18,6 +18,8 @@ export default defineConfig({
   workers: 1,
   use: {
     baseURL: process.env.BASE_URL ?? localUrl(),
+    // The accounting canister keeps Swedish dates, so the browser does too, whatever the host zone.
+    timezoneId: "Europe/Stockholm",
     launchOptions: { args: ["--disable-gpu"] },
   },
 });

@@ -39,7 +39,7 @@ mixin (
   transient let MAX_RULES = 500;
 
   func bankCtx() : Posting.Ctx = { chart; config; ledger; files; counters; audit };
-  func bankToday() : Types.Date = Dates.fromTime(Time.now());
+  func bankToday() : Types.Date = Dates.swedishDate(Time.now());
 
   func activeAccount(n : Nat) : Bool = switch (chart.accounts.get(n)) { case (?a) a.active; case null false };
 

@@ -31,7 +31,7 @@ mixin (
   rotRut : R.RotRut,
 ) {
   func husCtx() : Posting.Ctx = { chart; config; ledger; files; counters; audit };
-  func husToday() : Types.Date = Dates.fromTime(Time.now());
+  func husToday() : Types.Date = Dates.swedishDate(Time.now());
 
   func kindTag(k : R.HusKind) : Text = switch (k) { case (#rot) "rot"; case (#rut) "rut" };
 

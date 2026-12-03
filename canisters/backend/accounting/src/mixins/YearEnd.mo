@@ -232,7 +232,7 @@ mixin (
     if (not Roles.isOwner(roles, caller)) return #err(#notAuthorized);
     let fy = chart.fiscalYears.get(fiscalYearId) ?? (return #err(#notFound));
     let now = Time.now();
-    if (fy.end >= Dates.fromTime(now)) return #err(#invalid("notEnded"));
+    if (fy.end >= Dates.swedishDate(now)) return #err(#invalid("notEnded"));
     if (not canLock(steps(fy))) return #err(#conflict("steps"));
     let closing = if (fy.status == #open) { { fy with status = #closing } } else fy;
     switch (Chart.checkStatus(chart, closing, #locked)) { case (#err(e)) return #err(e); case (#ok) {} };

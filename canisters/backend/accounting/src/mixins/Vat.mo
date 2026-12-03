@@ -96,7 +96,7 @@ mixin (
     if (not Roles.canBook(roles, caller)) return #err(#notAuthorized);
     switch (VatLib.checkPeriod(chart, config.settings.vatPeriod, from, to)) { case (#err(e)) return #err(e); case (#ok) {} };
     if (vat.returnOf.containsKey(from)) return #err(#conflict("period"));
-    if (Dates.fromTime(Time.now()) <= to) return #err(#invalid("periodNotEnded"));
+    if (Dates.swedishDate(Time.now()) <= to) return #err(#invalid("periodNotEnded"));
     let cleanNote = switch (note) {
       case (?n) { let t = n.trim(#char ' '); if (t.size() > VatLib.MAX_NOTE) return #err(#invalid("note")); if (t == "") null else ?t };
       case null null;
@@ -187,7 +187,7 @@ mixin (
   public shared ({ caller }) func fileEcSalesList(x : V.EslFileInput) : async Result.Result<V.EcSalesList, Types.Error> {
     if (not Roles.canBook(roles, caller)) return #err(#notAuthorized);
     switch (VatLib.eslPeriod(x.from, x.to)) { case (#err(e)) return #err(e); case (#ok(_)) {} };
-    if (Dates.fromTime(Time.now()) <= x.to) return #err(#invalid("periodNotEnded"));
+    if (Dates.swedishDate(Time.now()) <= x.to) return #err(#invalid("periodNotEnded"));
     let key = x.from # "/" # x.to;
     if (vat.eslOf.containsKey(key)) return #err(#conflict("period"));
     let contactName = x.contactName.trim(#char ' ');

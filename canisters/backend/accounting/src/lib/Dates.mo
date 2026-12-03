@@ -83,6 +83,23 @@ module {
     format(fromDays(d));
   };
 
+  let NS_PER_HOUR : Int = 3_600_000_000_000;
+
+  // Day number of the last Sunday in a month (1970-01-01 was a Thursday).
+  func lastSunday(y : Nat, m : Nat) : Int {
+    let last = toDays({ y; m; d = daysInMonth(y, m) });
+    last - ((last + 4) % 7 + 7) % 7;
+  };
+
+  /// Today's date in Sweden (CET, CEST from the last Sunday in March to the last Sunday in
+  /// October, switching at 01:00 UTC). Swedish books follow the Swedish calendar day, so
+  /// "not in the future" and "overdue" checks must agree with the user's local date.
+  public func swedishDate(ns : Int) : Text {
+    let y = fromDays(if (ns >= 0) ns / NS_PER_DAY else (ns - NS_PER_DAY + 1) / NS_PER_DAY).y;
+    let summer = ns >= lastSunday(y, 3) * NS_PER_DAY + NS_PER_HOUR and ns < lastSunday(y, 10) * NS_PER_DAY + NS_PER_HOUR;
+    fromTime(ns + (if summer 2 else 1) * NS_PER_HOUR);
+  };
+
   public func dayNumber(ns : Int) : Nat = Int.abs(ns / NS_PER_DAY);
 
   /// Months from the month of `start` to the month of `date` (0 = same month).

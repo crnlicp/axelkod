@@ -37,7 +37,7 @@ mixin (
   transient let SALES_DRAFTS = 1_000;
 
   func ctx() : Posting.Ctx = { chart; config; ledger; files; counters; audit };
-  func today() : Types.Date = Dates.fromTime(Time.now());
+  func today() : Types.Date = Dates.swedishDate(Time.now());
   func cashMethod() : Bool = config.settings.accountingMethod == #cash;
 
   func kindText(k : S.DocKind) : Text = switch (k) { case (#quote) "quote"; case (#invoice) "invoice"; case (#creditNote) "creditNote" };

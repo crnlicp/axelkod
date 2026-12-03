@@ -15,7 +15,7 @@ import { SectionTabs, assetTabs } from "../../../../admin/accounting/ui/SectionT
 import { EmptyState, Money, MoneyInput, PageHead, input, label } from "../../../../admin/accounting/ui/kit";
 import { Toast } from "../../../../admin/toast";
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date().toLocaleDateString("sv-SE"); // local date, as in admin/accounting/context
 export const signedQty = (q: bigint) => (q < 0n ? `−${formatQty(-q)}` : formatQty(q));
 const outgoing = (k: MoveKind) => k === MoveKind.sale;
 

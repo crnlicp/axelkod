@@ -56,7 +56,7 @@ mixin (roles : Types.Roles, config : Types.Config, audit : Types.Audit) {
     if (not Roles.isOwner(roles, caller)) return #err(#notAuthorized);
     if (not Dates.isValid(date)) return #err(#invalid("date"));
     let now = Time.now();
-    if (date > Dates.fromTime(now)) return #err(#invalid("future"));
+    if (date > Dates.swedishDate(now)) return #err(#invalid("future"));
     switch (config.lockDate) {
       case (?d) { if (date <= d) return #err(#invalid("backwards")) };
       case null {};

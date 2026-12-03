@@ -31,7 +31,7 @@ mixin (
   payroll : Pr.Payroll,
 ) {
   func payCtx() : Posting.Ctx = { chart; config; ledger; files; counters; audit };
-  func payToday() : Types.Date = Dates.fromTime(Time.now());
+  func payToday() : Types.Date = Dates.swedishDate(Time.now());
   func payYear() : Nat = PayLib.periodYear(PayLib.periodOf(payToday()));
 
   // ── Parameters ──

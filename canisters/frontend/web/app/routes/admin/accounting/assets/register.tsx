@@ -16,7 +16,7 @@ import { SectionTabs, assetTabs } from "../../../../admin/accounting/ui/SectionT
 import { EmptyState, Money, MoneyInput, PageHead, StatusChip, input, label, voucherRef } from "../../../../admin/accounting/ui/kit";
 import { Toast } from "../../../../admin/toast";
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date().toLocaleDateString("sv-SE"); // local date, as in admin/accounting/context
 const blank = (): AssetInput => ({
   name: "", accounts: { cost: 1220n, accumulated: 1229n, expense: 7832n }, acquired: today(), inUse: today(),
   cost: 0n, residual: 0n, lifeMonths: 60n, openingDepreciation: 0n,

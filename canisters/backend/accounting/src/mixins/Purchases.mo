@@ -34,7 +34,7 @@ mixin (
   transient let MAX_SUPPLIERS = 50_000;
 
   func purchaseCtx() : Posting.Ctx = { chart; config; ledger; files; counters; audit };
-  func purchaseToday() : Types.Date = Dates.fromTime(Time.now());
+  func purchaseToday() : Types.Date = Dates.swedishDate(Time.now());
 
   func purchaseRetain(date : Types.Date) : Types.Date = switch (Chart.yearOf(chart, date)) {
     case (?fy) { Dates.retainUntil(fy.end) };
