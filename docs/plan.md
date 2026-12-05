@@ -21,7 +21,7 @@ At the end of each phase: deploy locally, run that phase's checks, and get sign-
 | 5d | Admin: settings | Done | `mops test` + Playwright |
 | 6 | Deploy + custom domain | In progress | Mainnet deploy (approval at each step) |
 | 7 | Redesign + news (R0–R9 below) | In progress | Per step: screenshots, axe, Lighthouse ≥ 95, e2e |
-| 8 | Accounting module | In progress (planning) | See [accounting/plan.md](accounting/plan.md) |
+| 8 | Accounting module | Moved | Now the separate Bokonomi app (`../bokonomi`); retired here, see [retire-accounting-plan.md](retire-accounting-plan.md). The admin gets a "Bokonomi →" link to `https://app.bokonomi.se` once it is live. |
 
 ## Phase details
 
