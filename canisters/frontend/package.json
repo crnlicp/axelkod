@@ -10,6 +10,5 @@
     "test:api": "pnpm --filter web test:api",
     "test:browser": "pnpm --filter web test:browser",
     "test:e2e": "pnpm --filter web test:e2e",
-    "grant:local": "pnpm --filter web grant:local"
   }
 }

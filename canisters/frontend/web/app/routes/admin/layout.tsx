@@ -1,13 +1,9 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router";
-import { Role, type Modules } from "../../bindings/accounting";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { ToastProvider } from "../../admin/toast";
 import { AdminLangProvider, useAdminLang, type AdminLang } from "../../admin/i18n";
-import { AccModulesCtx, AccSessionCtx, AdminCtx, useSession, type AdminContext } from "../../admin/session";
-import type { AccSession } from "../../admin/accounting/context";
-import accSv from "../../admin/accounting/i18n/sv";
-import accEn from "../../admin/accounting/i18n/en";
-import { IconArrowRight, IconChart, IconCheck, IconHome, IconCompany, IconCopy, IconInvoice, IconLedger, IconPaperclip, IconParts, IconBank, IconPercent, IconPeople, IconLock, IconLogout, IconMail, IconMenu, IconNews, IconSearch, IconSliders, IconDownload } from "../../components/Icons";
+import { AdminCtx, useSession, type AdminContext } from "../../admin/session";
+import { IconArrowRight, IconChart, IconCheck, IconHome, IconCompany, IconCopy, IconLock, IconLogout, IconMail, IconMenu, IconNews, IconSearch, IconSliders } from "../../components/Icons";
 import { LogoSymbol } from "../../components/Logo";
 
 export function meta() {
@@ -28,11 +24,11 @@ function LangSwitch() {
   );
 }
 
-/** The logo; links to the overview of the current workspace. */
-function Brand({ to = "/admin" }: { to?: string }) {
+/** The logo; links to the admin overview. */
+function Brand() {
   const { t } = useAdminLang();
   return (
-    <Link to={to} className="flex items-center gap-2.5 rounded-lg text-fg no-underline" aria-label={`${t.brand} – ${t.nav.overview}`}>
+    <Link to="/admin" className="flex items-center gap-2.5 rounded-lg text-fg no-underline" aria-label={`${t.brand} – ${t.nav.overview}`}>
       <LogoSymbol className="h-9 w-auto text-fg" />
       <span className="font-display text-xl font-bold uppercase" aria-hidden="true">{t.brand}</span>
     </Link>
@@ -40,9 +36,9 @@ function Brand({ to = "/admin" }: { to?: string }) {
 }
 
 /** Signed in, but not an admin (yet): show the ID to send to an admin, with a copy button. */
-function RequestAccess({ principal, title, lead, body }: { principal: string; title?: string; lead?: string; body?: string }) {
+function RequestAccess({ principal }: { principal: string }) {
   const { t } = useAdminLang();
-  const a = { ...t.access, ...(title ? { title } : {}), ...(lead ? { lead } : {}), ...(body ? { body } : {}) };
+  const a = t.access;
   const [copied, setCopied] = useState<"yes" | "failed" | null>(null);
   async function copy() {
     try {
@@ -97,22 +93,6 @@ const link =
 type NavItem = { to: string; end?: boolean; label: string; icon: (p: { className?: string }) => ReactNode; badge?: number | null };
 type NavGroup = { title?: string; items: NavItem[] };
 
-/** Workspace switch: shown only to users with access to both. */
-function WorkspaceSwitch({ current }: { current: "site" | "accounting" }) {
-  const { lang } = useAdminLang();
-  const w = (lang === "en" ? accEn : accSv).workspace;
-  return (
-    <nav aria-label={w.label} className="grid grid-cols-2 rounded-full border border-border bg-surface p-1 text-sm font-semibold">
-      {(["site", "accounting"] as const).map((k) => (
-        <Link key={k} to={k === "site" ? "/admin" : "/admin/accounting"} aria-current={current === k ? "page" : undefined}
-          className="rounded-full px-3 py-1.5 text-center text-muted no-underline hover:text-fg aria-[current=page]:bg-[var(--brand-soft)] aria-[current=page]:text-accent">
-          {w[k]}
-        </Link>
-      ))}
-    </nav>
-  );
-}
-
 function siteNav(t: ReturnType<typeof useAdminLang>["t"], unread: number | null): NavGroup[] {
   return [{ items: [
     { to: "/admin", end: true, label: t.nav.overview, icon: IconChart },
@@ -125,42 +105,8 @@ function siteNav(t: ReturnType<typeof useAdminLang>["t"], unread: number | null)
   ] }];
 }
 
-/** Ekonomi navigation by how often the work happens; filtered by role (the canister enforces it too). */
-function accountingNav(lang: AdminLang, role: Role, modules: { payroll: boolean; rotRut: boolean }): NavGroup[] {
-  const n = (lang === "en" ? accEn : accSv).nav;
-  const books = role !== Role.payroll;
-  // Lön is hidden until the module is on (D7); the payroll role always sees it.
-  const pay = role === Role.payroll || (modules.payroll && (role === Role.owner || role === Role.auditor));
-  const hus = books && modules.rotRut;
-  return [
-    { items: [{ to: "/admin/accounting", end: true, label: n.overview, icon: IconChart }] },
-    ...(books ? [{ title: n.groupDaily, items: [
-      { to: "/admin/accounting/sales", label: n.sales, icon: IconInvoice },
-      { to: "/admin/accounting/purchases", label: n.purchases, icon: IconPaperclip },
-      { to: "/admin/accounting/bank", label: n.bank, icon: IconBank },
-      { to: "/admin/accounting/ledger", label: n.ledger, icon: IconLedger },
-    ] }] : []),
-    ...(books || pay ? [{ title: n.groupPeriods, items: [
-      ...(books ? [{ to: "/admin/accounting/vat", label: n.vat, icon: IconPercent }] : []),
-      ...(pay ? [{ to: "/admin/accounting/payroll", label: n.payroll, icon: IconPeople }] : []),
-      ...(hus ? [{ to: "/admin/accounting/rot-rut", label: n.rotRut, icon: IconHome }] : []),
-      ...(books ? [{ to: "/admin/accounting/year-end", label: n.yearEnd, icon: IconLock }] : []),
-    ] }] : []),
-    ...(books ? [{ title: n.groupRegisters, items: [
-      { to: "/admin/accounting/assets", label: n.assets, icon: IconParts },
-      { to: "/admin/accounting/reports", label: n.reports, icon: IconDownload },
-    ] }] : []),
-    { items: [
-      { to: "/admin/accounting/guide", label: n.guide, icon: IconNews },
-      { to: "/admin/accounting/settings", label: n.settings, icon: IconSliders },
-    ] },
-  ];
-}
-
 /** Signed-in admin: sidebar navigation (a drawer below lg). */
-function AdminShell({ groups, workspace, both, onSignOut, children }: {
-  groups: NavGroup[]; workspace: "site" | "accounting"; both: boolean; onSignOut: () => void; children: ReactNode;
-}) {
+function AdminShell({ groups, onSignOut, children }: { groups: NavGroup[]; onSignOut: () => void; children: ReactNode }) {
   const { t } = useAdminLang();
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
@@ -168,7 +114,7 @@ function AdminShell({ groups, workspace, both, onSignOut, children }: {
   return (
     <div className="min-h-screen bg-surface lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
       <header className="flex items-center justify-between gap-4 border-b border-border bg-bg px-5 py-3 lg:hidden">
-        <Brand to={workspace === "site" ? "/admin" : "/admin/accounting"} />
+        <Brand />
         <button type="button" className="grid h-10 w-10 place-items-center rounded-full border border-border bg-surface"
           aria-expanded={open} aria-controls="admin-sidebar" aria-label={t.nav.menu} onClick={() => setOpen(!open)}>
           <IconMenu className="h-5 w-5" />
@@ -176,8 +122,7 @@ function AdminShell({ groups, workspace, both, onSignOut, children }: {
       </header>
       <aside id="admin-sidebar"
         className={`${open ? "flex" : "hidden"} flex-col gap-6 overflow-y-auto border-b border-border bg-bg p-5 lg:sticky lg:top-0 lg:flex lg:h-screen lg:border-r lg:border-b-0`}>
-        <div className="hidden lg:block"><Brand to={workspace === "site" ? "/admin" : "/admin/accounting"} /></div>
-        {both && <WorkspaceSwitch current={workspace} />}
+        <div className="hidden lg:block"><Brand /></div>
         <nav aria-label={t.nav.label} className="space-y-4">
           {groups.map((g, gi) => (
             <div key={gi}>
@@ -207,8 +152,7 @@ function AdminShell({ groups, workspace, both, onSignOut, children }: {
         </div>
       </aside>
       <main id="main" className="min-w-0 px-5 py-8 lg:px-10">
-        {/* Ekonomi sets its own width: its header spans the whole content area. */}
-        {workspace === "accounting" ? children : <div className="mx-auto max-w-6xl">{children}</div>}
+        <div className="mx-auto max-w-6xl">{children}</div>
       </main>
     </div>
   );
@@ -225,9 +169,8 @@ export default function AdminLayout() {
 }
 
 function AdminRoot() {
-  const { t, lang } = useAdminLang();
+  const { t } = useAdminLang();
   const { session, signIn, signOut } = useSession();
-  const { pathname } = useLocation();
   const [unread, setUnread] = useState<number | null>(null);
   const [unreadTick, setUnreadTick] = useState(0);
   const refreshUnread = useCallback(() => setUnreadTick((n) => n + 1), []);
@@ -237,11 +180,6 @@ function AdminRoot() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [session.state === "admin" ? session.principal : null, session.state === "admin" && !!session.site, unreadTick],
   );
-  const accSession = session.state === "admin" ? session.accounting : null;
-  const acc = useMemo<AccSession | null>(() => accSession, // eslint-disable-line react-hooks/exhaustive-deps
-    [accSession?.principal, accSession?.role]);
-  // The module flags (D7), reported by Ekonomi when its settings load or change.
-  const [modules, setModules] = useState<Modules>({ payroll: false, rotRut: false, inventory: false });
 
   if (session.state === "loading") {
     return <Shell><p role="status">{t.loading}</p></Shell>;
@@ -268,21 +206,11 @@ function AdminRoot() {
     );
   }
 
-  const workspace = pathname.startsWith("/admin/accounting") ? "accounting" : "site";
-  // Accounting-only users never see the website admin; site-only admins never see Ekonomi.
-  if (workspace === "site" && !session.site) return <Navigate to="/admin/accounting" replace />;
-  const groups = workspace === "site" ? siteNav(t, unread) : acc ? accountingNav(lang, acc.role, modules) : [];
-  const a = (lang === "en" ? accEn : accSv).shell;
-
   return (
     <AdminCtx.Provider value={ctx}>
-      <AccSessionCtx.Provider value={acc}><AccModulesCtx.Provider value={setModules}>
-        <AdminShell groups={groups} workspace={workspace} both={!!session.site && !!acc} onSignOut={() => void signOut()}>
-          {workspace === "accounting" && !acc
-            ? <div className="mx-auto max-w-6xl"><RequestAccess principal={session.principal} title={a.noAccess} lead={a.noAccess} body={a.noAccessBody} /></div>
-            : <Outlet />}
-        </AdminShell>
-      </AccModulesCtx.Provider></AccSessionCtx.Provider>
+      <AdminShell groups={siteNav(t, unread)} onSignOut={() => void signOut()}>
+        <Outlet />
+      </AdminShell>
     </AdminCtx.Provider>
   );
 }
