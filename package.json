@@ -9,7 +9,6 @@
     "test:backend": "for c in site; do (cd canisters/backend/$c && mops test) || exit 1; done",
     "test:backend:site": "cd canisters/backend/site && mops test",
     "test:frontend": "pnpm --dir canisters/frontend test:e2e",
-    "test:frontend:unit": "pnpm --dir canisters/frontend test:unit",
     "test:frontend:api": "pnpm --dir canisters/frontend test:api",
     "test:frontend:e2e": "pnpm --dir canisters/frontend test:browser",
     "dev": "pnpm --dir canisters/frontend dev",
