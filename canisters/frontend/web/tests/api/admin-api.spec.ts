@@ -71,10 +71,10 @@ test("inbox: submit, list, search, status, note, export, delete", async () => {
 test("settings round-trip and public config", async () => {
   const cur = await admin.getContactInfo();
   if (cur.__kind__ !== "ok") throw new Error(cur.err.__kind__);
-  const set = await admin.setContactInfo({ ...cur.ok, email: "INFO@axelkod.eu ".trim(), phone: "031-00 00 00", showPhone: false });
+  const set = await admin.setContactInfo({ ...cur.ok, email: "INFO@axelkod.se ".trim(), phone: "031-00 00 00", showPhone: false });
   expect(set.__kind__).toBe("ok");
   const pub = await anon.getPublicConfig();
-  expect(pub.contact.email).toBe("INFO@axelkod.eu");
+  expect(pub.contact.email).toBe("INFO@axelkod.se");
   expect(pub.contact.phone).toBeUndefined(); // hidden by showPhone = false
   expect((await admin.setContactInfo(cur.ok)).__kind__).toBe("ok"); // restore
   expect((await anon.setContactInfo(cur.ok))).toMatchObject({ __kind__: "err", err: { __kind__: "notAuthorized" } });

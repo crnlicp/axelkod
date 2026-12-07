@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const SITE = "https://axelkod.eu";
+const SITE = "https://axelkod.se";
 
 // Fails the test on any console error, which includes CSP violations.
 function collectErrors(page: Page) {

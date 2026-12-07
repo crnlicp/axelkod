@@ -18,10 +18,19 @@ suite("Validate", func() {
     expect.bool(V.isEmail("anna@.se")).isFalse();
   });
   test("isHttpsUrl", func() {
-    expect.bool(V.isHttpsUrl("https://axelkod.eu/og.png")).isTrue();
-    expect.bool(V.isHttpsUrl("http://axelkod.eu")).isFalse();
+    expect.bool(V.isHttpsUrl("https://axelkod.se/og.png")).isTrue();
+    expect.bool(V.isHttpsUrl("http://axelkod.se")).isFalse();
     expect.bool(V.isHttpsUrl("https://x.se/\"onload=")).isFalse();
     expect.bool(V.isHttpsUrl("javascript:alert(1)")).isFalse();
+  });
+  test("site paths and image addresses", func() {
+    expect.bool(V.isSitePath("/og-image.png")).isTrue();
+    expect.bool(V.isSitePath("//evil.example/x.png")).isFalse();
+    expect.bool(V.isSitePath("/a b.png")).isFalse();
+    expect.bool(V.isSitePath("og.png")).isFalse();
+    expect.bool(V.isImageUrl("https://cdn.example/x.png")).isTrue();
+    expect.text(V.absolute("/og-image.png", "https://axelkod.se")).equal("https://axelkod.se/og-image.png");
+    expect.text(V.absolute("https://cdn.example/x.png", "https://axelkod.se")).equal("https://cdn.example/x.png");
   });
   test("isToken only allows safe characters", func() {
     expect.bool(V.isToken("abc-DEF_123")).isTrue();

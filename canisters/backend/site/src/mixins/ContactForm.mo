@@ -1,5 +1,5 @@
-// Public contact form: token issue and submit. No email is sent; messages are
-// only stored for the admin inbox.
+// Public contact form: token issue and submit. Messages are stored for the admin
+// inbox, and a notice is mailed to the notice address when the mail relay is set up.
 import Map "mo:core/Map";
 import Nat "mo:core/Nat";
 import Principal "mo:core/Principal";
@@ -8,10 +8,11 @@ import Result "mo:core/Result";
 import Text "mo:core/Text";
 import Time "mo:core/Time";
 import ContactLib "../lib/Contact";
+import MailLib "../lib/Mail";
 import FormToken "../lib/FormToken";
 import Types "../types";
 
-mixin (messages : Types.Messages, counters : Types.Counters, form : Types.FormState) {
+mixin (messages : Types.Messages, counters : Types.Counters, form : Types.FormState, mail : Types.MailState) {
   /// Controller-only: clears the global rate-limit window, e.g. after a bot used up
   /// the daily quota (or between local test runs). Single-use tokens stay recorded.
   public shared ({ caller }) func resetFormLimits() : async Result.Result<(), Types.Error> {
@@ -56,8 +57,18 @@ mixin (messages : Types.Messages, counters : Types.Counters, form : Types.FormSt
 
     let id = counters.nextMessageId + 1;
     counters.nextMessageId := id;
-    messages.add(id, { clean with id; createdAt = now; area = input.area; lang = input.lang; status = #new; adminNote = null });
+    let msg : Types.Message = { clean with id; createdAt = now; area = input.area; lang = input.lang; status = #new; adminNote = null; replies = [] };
+    messages.add(id, msg);
     form.recent.pushBack(now);
+
+    // The message is committed at this await; a failed notice only shows up in the
+    // admin's mail settings, the sender still gets their confirmation.
+    if (mail.notifyTo != "" and mail.relayUrl != "") {
+      switch (await* MailLib.send(mail, MailLib.notice(msg, mail.notifyTo))) {
+        case (#ok(())) {};
+        case (#err(e)) { mail.lastError := ?{ at = Time.now(); text = "Notice for message " # id.toText() # ": " # e } };
+      };
+    };
     #ok(id);
   };
 };

@@ -77,6 +77,8 @@ export function scriptJson(value: unknown): string {
 }
 
 const url = (base: string, path: string) => base.replace(/\/+$/, "") + path;
+/** Image settings may be site paths ("/og-image.png"): they follow the canonical base URL. */
+const abs = (u: string, base: string) => (u.startsWith("/") && !u.startsWith("//") ? url(base, u) : u);
 
 export function seoTags(data: SeoData, page: SeoPage, lang: Lang, texts: PageTexts): HeadTag[] {
   if (page === "news" || page === "article") return docTags(data, lang, texts);
@@ -106,7 +108,7 @@ export function seoTags(data: SeoData, page: SeoPage, lang: Lang, texts: PageTex
     meta({ property: "og:title", content: (isHome && s.ogTitle) || title }),
     meta({ property: "og:description", content: (isHome && s.ogDescription) || description }),
     meta({ property: "og:url", content: canonical }),
-    meta({ property: "og:image", content: s.ogImageUrl }),
+    meta({ property: "og:image", content: abs(s.ogImageUrl, s.canonicalBaseUrl) }),
     meta({ property: "og:image:alt", content: data.organisationName }),
     meta({ name: "twitter:card", content: "summary_large_image" }),
   );
@@ -117,7 +119,7 @@ export function seoTags(data: SeoData, page: SeoPage, lang: Lang, texts: PageTex
       "@type": "Organization",
       name: data.organisationName,
       url: url(s.canonicalBaseUrl, "/"),
-      logo: data.logoUrl,
+      logo: abs(data.logoUrl, s.canonicalBaseUrl),
       address: {
         "@type": "PostalAddress",
         ...(c.street ? { streetAddress: c.street } : {}),
@@ -161,7 +163,7 @@ function docTags(data: SeoData, lang: Lang, texts: PageTexts): HeadTag[] {
     meta({ property: "og:title", content: d.title }),
     meta({ property: "og:description", content: d.description }),
     meta({ property: "og:url", content: canonical }),
-    meta({ property: "og:image", content: d.image ?? s.ogImageUrl }),
+    meta({ property: "og:image", content: d.image ?? abs(s.ogImageUrl, s.canonicalBaseUrl) }),
     meta({ property: "og:image:alt", content: d.title }),
     meta({ name: "twitter:card", content: "summary_large_image" }),
   );
@@ -176,10 +178,10 @@ function docTags(data: SeoData, lang: Lang, texts: PageTexts): HeadTag[] {
         headline: d.title,
         description: d.description,
         datePublished: d.publishedAt,
-        image: [d.image ?? s.ogImageUrl],
+        image: [d.image ?? abs(s.ogImageUrl, s.canonicalBaseUrl)],
         mainEntityOfPage: canonical,
         inLanguage: lang,
-        publisher: { "@type": "Organization", name: data.organisationName, logo: { "@type": "ImageObject", url: data.logoUrl } },
+        publisher: { "@type": "Organization", name: data.organisationName, logo: { "@type": "ImageObject", url: abs(data.logoUrl, s.canonicalBaseUrl) } },
       }),
     });
   }

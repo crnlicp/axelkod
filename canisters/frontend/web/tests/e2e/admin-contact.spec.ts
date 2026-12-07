@@ -23,19 +23,19 @@ test("admin edits contact info: live preview, validation, public site updates", 
 
     // Server-side validation is shown on the field.
     await page.getByLabel("E-post", { exact: true }).fill("not-an-email");
-    await page.getByRole("button", { name: "Spara" }).click();
+    await page.getByRole("button", { name: "Spara", exact: true }).first().click(); // the contact form; the email card has its own
     await expect(page.getByRole("status").filter({ hasText: "Ogiltigt värde: E-post" })).toBeVisible();
     await expect(page.getByLabel("E-post", { exact: true })).toHaveAttribute("aria-invalid", "true");
 
-    await page.getByLabel("E-post", { exact: true }).fill("info@axelkod.eu");
-    await page.getByRole("button", { name: "Spara" }).click();
+    await page.getByLabel("E-post", { exact: true }).fill("info@axelkod.se");
+    await page.getByRole("button", { name: "Spara", exact: true }).first().click(); // the contact form; the email card has its own
     await expect(page.getByRole("status").filter({ hasText: "Sparat." })).toBeVisible();
 
     // The public site reads it at runtime: no deploy or publish needed.
     const site = await context.newPage();
     await site.goto("/");
     await expect(site.locator("aside")).toContainText("031-12 34 56");
-    await expect(site.locator("aside")).toContainText("info@axelkod.eu");
+    await expect(site.locator("aside")).toContainText("info@axelkod.se");
     await expect(site.locator("footer")).toContainText("559999-0001");
   } finally {
     await api.actor.setContactInfo(original.ok);

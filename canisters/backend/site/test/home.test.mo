@@ -66,7 +66,7 @@ suite("hero", func() {
 
 
 let productText : Types.ProductText = { title = "Prova"; text = "Text"; cta = "Demo" };
-let productItem : Types.ProductItem = { icon = "lock"; status = #beta; url = ""; background = "prova-cra"; sv = productText; en = productText };
+let productItem : Types.ProductItem = { icon = "lock"; status = #beta; url = ""; background = "prova-cra"; image = ""; sv = productText; en = productText };
 let products : Types.ProductSection = { sv = head; en = head; items = [productItem] };
 
 func productsInvalid(r : { #ok : Types.ProductSection; #err : Types.Error }) : Text {
@@ -81,6 +81,11 @@ suite("products", func() {
   test("only known backgrounds are accepted", func() {
     expect.text(productsInvalid(Home.products({ products with items = [{ productItem with background = "" }] }))).equal("");
     expect.text(productsInvalid(Home.products({ products with items = [{ productItem with background = "<script>" }] }))).equal("products.items.0.background");
+  });
+  test("only uploaded images are accepted", func() {
+    expect.text(productsInvalid(Home.products({ products with items = [{ productItem with image = "/uploads/product-1.webp" }] }))).equal("");
+    expect.text(productsInvalid(Home.products({ products with items = [{ productItem with image = "https://evil.example/x.png" }] }))).equal("products.items.0.image");
+    expect.text(productsInvalid(Home.products({ products with items = [{ productItem with image = "/uploads/a b\".png" }] }))).equal("products.items.0.image");
   });
   test("other urls are rejected", func() {
     expect.text(productsInvalid(Home.products({ products with items = [{ productItem with url = "javascript:alert(1)" }] }))).equal("products.items.0.url");

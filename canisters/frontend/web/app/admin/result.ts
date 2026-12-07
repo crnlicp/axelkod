@@ -1,7 +1,7 @@
 // Shared handling of the backend's Result<T, Error> in the admin.
 import type { AdminDict } from "./i18n";
 
-export type BackendErr = { __kind__: string; invalid?: string; frontend?: string; conflict?: string };
+export type BackendErr = { __kind__: string; invalid?: string; frontend?: string; conflict?: string; mail?: string };
 
 export function errMessage(e: BackendErr, t: AdminDict): string {
   const x = t.errors;
@@ -12,6 +12,7 @@ export function errMessage(e: BackendErr, t: AdminDict): string {
     case "lastAdmin": return x.lastAdmin;
     case "conflict": return e.conflict === "slug" ? x.slugTaken : x.conflict(e.conflict ?? "");
     case "frontend": return x.frontend(e.frontend ?? "");
+    case "mail": return x.mail(e.mail ?? "");
     default: return e.__kind__;
   }
 }

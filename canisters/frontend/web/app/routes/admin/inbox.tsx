@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import { Area, Status, type Message, type MessagePage } from "../../bindings/site";
+import { Area, Lang, Status, type Message, type MessagePage } from "../../bindings/site";
 import { useAdminLang, type AdminDict } from "../../admin/i18n";
+import { errMessage, type BackendErr } from "../../admin/result";
 import { useAdmin } from "../../admin/session";
 import { Toast, type Feedback } from "../../admin/toast";
 
 const PAGE = 25;
+/** Replies go out in the sender's language, whatever the admin's. */
+const SUBJECT: Record<Lang, string> = { [Lang.sv]: "Sv: Ditt meddelande till Axelkod", [Lang.en]: "Re: Your message to Axelkod" };
 const statusLabel = (t: AdminDict, s: Status) => t.inbox.status[s as "new" | "read" | "handled"];
 const areaLabel = (t: AdminDict, a: Area) => t.areas[a as keyof AdminDict["areas"]];
 const filters = (t: AdminDict): Array<{ key: Status | "all"; label: string }> => [
@@ -167,6 +170,24 @@ function MessageDetail({ m, run, onDeleted }: {
   const { t } = useAdminLang();
   const x = t.inbox;
   const [note, setNote] = useState(m.adminNote ?? "");
+  const [subject, setSubject] = useState(SUBJECT[m.lang]);
+  const [reply, setReply] = useState("");
+  const [sending, setSending] = useState(false);
+
+  async function sendReply(e: React.FormEvent) {
+    e.preventDefault();
+    setSending(true);
+    try {
+      await run(x.sent, async () => {
+        const r = await actor.replyToMessage(m.id, subject, reply);
+        if (r.__kind__ === "err") throw new Error(errMessage(r.err as BackendErr, t));
+        setReply("");
+        return { __kind__: "ok" as const };
+      });
+    } finally {
+      setSending(false);
+    }
+  }
   const row = (label: string, value: React.ReactNode) => (
     <div className="grid grid-cols-[7rem_1fr] gap-2 py-1"><dt className="text-muted">{label}</dt><dd className="break-words">{value}</dd></div>
   );
@@ -184,6 +205,32 @@ function MessageDetail({ m, run, onDeleted }: {
       </dl>
       <h3 className="mt-5 text-lg">{x.message}</h3>
       <p className="mt-1 whitespace-pre-wrap rounded-md bg-bg p-3">{m.message}</p>
+
+      {m.replies.length > 0 && (
+        <section aria-labelledby="replies-title" className="mt-5">
+          <h3 id="replies-title" className="text-lg">{x.replies}</h3>
+          <ol className="mt-1 space-y-2">
+            {m.replies.map((r) => (
+              <li key={r.at.toString()} className="rounded-md border border-border p-3">
+                <p className="text-sm text-muted">{date(r.at, t)} · {r.subject}</p>
+                <p className="mt-1 whitespace-pre-wrap">{r.body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      <form onSubmit={sendReply} className="mt-5 space-y-2" aria-labelledby="reply-title">
+        <h3 id="reply-title" className="text-lg">{x.replyTo(m.email)}</h3>
+        <label htmlFor="reply-subject" className="block text-sm font-medium">{x.subject}</label>
+        <input id="reply-subject" maxLength={200} value={subject} onChange={(e) => setSubject(e.target.value)}
+          className="w-full rounded-md border border-[var(--input-border)] bg-bg px-3 py-2" />
+        <label htmlFor="reply-body" className="block text-sm font-medium">{x.replyBody}</label>
+        <textarea id="reply-body" rows={6} maxLength={10000} value={reply} onChange={(e) => setReply(e.target.value)}
+          aria-describedby="reply-hint" className="w-full rounded-md border border-[var(--input-border)] bg-bg px-3 py-2" />
+        <p id="reply-hint" className="text-sm text-muted">{x.replyHint}</p>
+        <button type="submit" className="btn btn-primary" disabled={sending || !reply.trim() || !subject.trim()}>{sending ? x.sending : x.send}</button>
+      </form>
 
       <div className="mt-5 flex flex-wrap gap-2">
         {[Status.new, Status.read, Status.handled].filter((s) => s !== m.status).map((s) => (

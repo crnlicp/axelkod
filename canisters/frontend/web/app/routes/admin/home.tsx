@@ -4,7 +4,8 @@ import { useAdminLang, type AdminDict, type AdminLang } from "../../admin/i18n";
 import { errMessage, type BackendErr } from "../../admin/result";
 import { useAdmin } from "../../admin/session";
 import { Toast } from "../../admin/toast";
-import { publishSeo } from "../../admin/publish";
+import { ImagePreview } from "../../admin/image-preview";
+import { publishSeo, uploadImage } from "../../admin/publish";
 import { HOME_ICON_KEYS, iconSvg } from "../../lib/home-icons";
 import { decrypt } from "../../lib/cipher";
 import { enhanceSims, PRODUCT_SIMS } from "../../lib/product-sims";
@@ -36,6 +37,36 @@ function CardPreview({ item, lang }: { item: RenderProductItem; lang: AdminLang 
   const html = productCardHtml(item, lang, false).replace(" data-reveal", "");
   useEffect(() => (ref.current ? enhanceSims(ref.current) : undefined), [html]);
   return <ul ref={ref} className="grid" aria-hidden="true" inert dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+/** Upload or remove the card's background image (stored in /uploads/, saved with the section). */
+function ProductImage({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
+  const { identity } = useAdmin();
+  const { t } = useAdminLang();
+  const h = t.home.product;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  async function pick(file: File | undefined) {
+    if (!file) return;
+    setBusy(true); setError(null);
+    try { onChange(await uploadImage(identity, file, "product", t)); }
+    catch (e) { setError(h.imageFailed(e instanceof Error ? e.message : String(e))); }
+    finally { setBusy(false); }
+  }
+  return (
+    <div className="sm:col-span-2">
+      <label htmlFor={`${id}-img`} className="font-medium">{h.image}</label>
+      <p id={`${id}-img-hint`} className="text-sm text-muted">{h.imageHint}</p>
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <input id={`${id}-img`} type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} aria-describedby={`${id}-img-hint`}
+          className="text-sm" onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ""; }} />
+        {busy && <span role="status" className="text-sm text-muted">{h.uploading}</span>}
+        {value && !busy && <button type="button" className="btn btn-secondary" onClick={() => onChange("")}>{h.removeImage}</button>}
+      </div>
+      {error && <p role="alert" className="mt-1 text-sm text-[var(--error)]">{error}</p>}
+      {value && <ImagePreview value={value} className="aspect-video w-full max-w-md object-cover" />}
+    </div>
+  );
 }
 
 /** Icon from the shared library (constant markup, never user input). */
@@ -148,7 +179,7 @@ export default function HomeAdmin() {
   const add = () => setSection({
     ...section,
     items: [...section.items, isProducts
-      ? { icon: "lock", status: ProductStatus.soon, url: "", background: "", sv: blankProduct, en: blankProduct }
+      ? { icon: "lock", status: ProductStatus.soon, url: "", background: "", image: "", sv: blankProduct, en: blankProduct }
       : { icon: key === "industries" ? "company" : "shield", visual: "", sv: blankText, en: blankText }],
   });
   const missing = (l: AdminLang) =>
@@ -301,7 +332,8 @@ export default function HomeAdmin() {
                         {PRODUCT_SIMS.map((s) => <option key={s.id} value={s.id}>{s.label[lang]}</option>)}
                       </select>
                     </div>
-                    {p.background && (
+                    <ProductImage id={id} value={p.image} onChange={(image) => setItem(i, { ...p, image })} />
+                    {(p.background || p.image) && (
                       <div className="sm:col-span-2">
                         <p className="font-medium">{h.product.preview}</p>
                         <CardPreview item={p as RenderProductItem} lang={lang} />

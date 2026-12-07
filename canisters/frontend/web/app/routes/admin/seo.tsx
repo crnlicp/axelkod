@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { SeoLang, SeoSettings } from "../../bindings/site";
+import { ImagePreview } from "../../admin/image-preview";
 import { publishSeo, uploadImage } from "../../admin/publish";
 import { errMessage, type BackendErr } from "../../admin/result";
 import { useAdminLang, type AdminDict } from "../../admin/i18n";
@@ -103,7 +104,7 @@ export default function SeoAdmin() {
     setBusy("upload");
     try {
       const path = await uploadImage(identity, file, "og", t);
-      setLang({ ogImageUrl: l.canonicalBaseUrl.replace(/\/+$/, "") + path });
+      setLang({ ogImageUrl: path });
       setStatus({ ok: true, text: x.uploadedOg });
     } catch (err) {
       setStatus({ ok: false, text: t.uploadFailed(err instanceof Error ? err.message : String(err)) });
@@ -112,11 +113,6 @@ export default function SeoAdmin() {
       if (fileRef.current) fileRef.current.value = "";
     }
   }
-
-  // The configured base URL is the production domain; show uploads from this origin.
-  const ogPreview = (() => {
-    try { const u = new URL(l.ogImageUrl); return u.pathname.startsWith("/") ? u.pathname : null; } catch { return null; }
-  })();
 
   const input = "mt-1 w-full rounded-md border border-[var(--input-border)] bg-bg px-3 py-2";
   const field = (id: string, label: string, el: React.ReactNode, extra?: React.ReactNode) => (
@@ -161,7 +157,8 @@ export default function SeoAdmin() {
               {field("seo-keywords", x.keywords, <input id="seo-keywords" className={input} maxLength={300} value={l.keywords ?? ""} onChange={(e) => setLang({ keywords: e.target.value })} />)}
               {field("seo-ogtitle", x.ogTitle, <input id="seo-ogtitle" className={input} maxLength={120} value={l.ogTitle ?? ""} onChange={(e) => setLang({ ogTitle: e.target.value })} />)}
               {field("seo-ogdesc", x.ogDesc, <textarea id="seo-ogdesc" rows={2} className={input} maxLength={320} value={l.ogDescription ?? ""} onChange={(e) => setLang({ ogDescription: e.target.value })} />)}
-              {field("seo-ogimg", x.ogImage, <input id="seo-ogimg" className={input} value={l.ogImageUrl} onChange={(e) => setLang({ ogImageUrl: e.target.value })} />)}
+              {field("seo-ogimg", x.ogImage, <><input id="seo-ogimg" className={input} value={l.ogImageUrl} onChange={(e) => setLang({ ogImageUrl: e.target.value })} />
+                <ImagePreview value={l.ogImageUrl} base={l.canonicalBaseUrl} className="aspect-[1200/630] w-full max-w-md object-cover" /></>)}
               <div className="flex flex-wrap items-center gap-3">
                 <label htmlFor="seo-ogfile" className="btn btn-secondary cursor-pointer">{busy === "upload" ? t.uploading : x.uploadImage}</label>
                 <input id="seo-ogfile" ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only"
@@ -177,7 +174,6 @@ export default function SeoAdmin() {
             <div className="space-y-4">
               <h2 className="text-lg font-semibold">{x.googlePreview}</h2>
               <GooglePreview s={l} path={LANGS.find((x) => x.key === tab)!.path} />
-              {ogPreview && <img src={ogPreview} alt={x.ogAlt} className="w-full rounded-md border border-border" />}
             </div>
           </div>
         </section>
@@ -185,7 +181,8 @@ export default function SeoAdmin() {
         <section className="card grid gap-4 sm:grid-cols-2" aria-labelledby="org-title">
           <h2 id="org-title" className="text-2xl sm:col-span-2">{x.org}</h2>
           {field("seo-org", x.orgName, <input id="seo-org" className={input} value={form.organisationName} onChange={(e) => setGlobal({ organisationName: e.target.value })} />)}
-          {field("seo-logo", x.logo, <input id="seo-logo" className={input} value={form.logoUrl} onChange={(e) => setGlobal({ logoUrl: e.target.value })} />)}
+          {field("seo-logo", x.logo, <><input id="seo-logo" className={input} value={form.logoUrl} onChange={(e) => setGlobal({ logoUrl: e.target.value })} />
+            <ImagePreview value={form.logoUrl} base={form.sv.canonicalBaseUrl} className="h-24 w-24 bg-white p-1" /></>)}
           <div className="sm:col-span-2">
             {field("seo-sameas", x.sameAs, <textarea id="seo-sameas" rows={3} className={input} value={form.sameAs.join("\n")} onChange={(e) => setGlobal({ sameAs: e.target.value.split("\n") })} />)}
           </div>

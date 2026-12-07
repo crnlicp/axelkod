@@ -104,7 +104,7 @@ const OG_TYPES: Record<string, string> = { "image/png": "png", "image/jpeg": "jp
 
 /** Uploads an image to /uploads/ (kept across deploys by _preserve); returns its path. */
 export async function uploadImage(
-  identity: Identity, file: File, prefix: "og" | "news" | "map",
+  identity: Identity, file: File, prefix: "og" | "news" | "map" | "product",
   msgs: { imageTypes: string; imageTooBig: string },
 ): Promise<string> {
   const ext = OG_TYPES[file.type];

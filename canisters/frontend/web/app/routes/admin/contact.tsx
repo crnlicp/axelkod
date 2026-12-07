@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import type { ContactInfo, PublicContact } from "../../bindings/site";
+import type { ContactInfo, MailSettings, MailView, PublicContact } from "../../bindings/site";
 import { errMessage, type BackendErr } from "../../admin/result";
 import { useAdminLang } from "../../admin/i18n";
 import { mapSnapshot } from "../../admin/map";
+import { ImagePreview } from "../../admin/image-preview";
 import { uploadImage } from "../../admin/publish";
 import { useAdmin } from "../../admin/session";
 import { Toast } from "../../admin/toast";
@@ -179,6 +180,109 @@ export default function ContactSettings() {
           </div>
         </section>
       </div>
+      <MailSettingsCard />
     </div>
+  );
+}
+
+const mailFields = (v: MailView): MailSettings => ({
+  relayUrl: v.relayUrl, notifyTo: v.notifyTo, signature: v.signature, signatureImageUrl: v.signatureImageUrl,
+});
+
+/** Outgoing mail: signature, notice address and the relay (services/mail-relay). The relay
+ * key is write-only, so it has its own field and button. */
+function MailSettingsCard() {
+  const { actor } = useAdmin();
+  const { t } = useAdminLang();
+  const x = t.contact.mail;
+  const [view, setView] = useState<MailView | null>(null);
+  const [form, setForm] = useState<MailSettings | null>(null);
+  const [key, setKey] = useState("");
+  const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    void actor.getMailSettings().then((r) => {
+      if (r.__kind__ === "ok") { setView(r.ok); setForm(mailFields(r.ok)); }
+      else setStatus({ ok: false, text: errMessage(r.err as BackendErr, t) });
+    });
+  }, [actor]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!form || !view) return status ? <Toast status={status} /> : null;
+  const dirty = JSON.stringify(form) !== JSON.stringify(mailFields(view));
+  const set = (k: keyof MailSettings, v: string) => { setForm({ ...form, [k]: v }); setStatus(null); };
+
+  async function call<T>(f: () => Promise<{ __kind__: "ok"; ok: T } | { __kind__: "err"; err: unknown }>, done: (v: T) => string) {
+    setBusy(true);
+    try {
+      const r = await f();
+      if (r.__kind__ === "ok") setStatus({ ok: true, text: done(r.ok) });
+      else setStatus({ ok: false, text: errMessage(r.err as BackendErr, t) });
+      const fresh = await actor.getMailSettings();
+      if (fresh.__kind__ === "ok") setView(fresh.ok);
+    } catch (e) {
+      setStatus({ ok: false, text: t.saveFailed(e instanceof Error ? e.message : String(e)) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const input = "mt-1 w-full rounded-md border border-[var(--input-border)] bg-bg px-3 py-2";
+  const text = (k: keyof MailSettings, label: string, hint: string, type = "text") => (
+    <div>
+      <label htmlFor={`mail-${k}`} className="block font-medium">{label}</label>
+      <input id={`mail-${k}`} type={type} maxLength={500} className={input} value={form[k]} aria-describedby={`mail-${k}-hint`}
+        onChange={(e) => set(k, e.target.value)} />
+      <p id={`mail-${k}-hint`} className="mt-1 text-sm text-muted">{hint}</p>
+    </div>
+  );
+  return (
+    <section aria-labelledby="mail-title" className="mt-10 max-w-3xl">
+      <h2 id="mail-title" className="text-2xl uppercase">{x.title}</h2>
+      <p className="mt-2 text-muted">{x.intro}</p>
+      <form className="card mt-4 space-y-4" noValidate onSubmit={(e) => {
+        e.preventDefault();
+        void call(() => actor.setMailSettings(form), (v) => { setForm(mailFields(v)); return t.savedLive; });
+      }}>
+        <div>
+          <label htmlFor="mail-signature" className="block font-medium">{x.signature}</label>
+          <textarea id="mail-signature" rows={5} maxLength={1000} className={input} value={form.signature}
+            aria-describedby="mail-signature-hint" onChange={(e) => set("signature", e.target.value)} />
+          <p id="mail-signature-hint" className="mt-1 text-sm text-muted">{x.signatureHint}</p>
+        </div>
+        {text("signatureImageUrl", x.signatureImage, x.signatureImageHint)}
+        <ImagePreview value={form.signatureImageUrl} className="max-h-24" />
+        {text("notifyTo", x.notifyTo, x.notifyToHint, "email")}
+        {text("relayUrl", x.relayUrl, x.relayUrlHint, "url")}
+        <div className="flex flex-wrap items-center gap-4">
+          <button type="submit" className="btn btn-primary" disabled={busy || !dirty}>{busy ? t.saving : t.save}</button>
+          {dirty && <button type="button" className="btn btn-secondary" onClick={() => { setForm(mailFields(view)); setStatus(null); }}>{t.undo}</button>}
+          <button type="button" className="btn btn-secondary" disabled={busy || dirty || !view.notifyTo || !view.relayUrl || !view.hasRelayKey}
+            onClick={() => void call(() => actor.sendTestMail(), () => x.testSent(view.notifyTo))}>{busy ? x.testing : x.test}</button>
+        </div>
+      </form>
+      <form className="card mt-4 space-y-2" noValidate onSubmit={(e) => {
+        e.preventDefault();
+        void call(() => actor.setMailRelayKey(key), () => { setKey(""); return x.keySaved; });
+      }}>
+        <label htmlFor="mail-key" className="block font-medium">{x.relayKey}</label>
+        <input id="mail-key" type="password" autoComplete="off" maxLength={200} className={input} value={key}
+          aria-describedby="mail-key-hint" onChange={(e) => { setKey(e.target.value); setStatus(null); }} />
+        <p id="mail-key-hint" className="text-sm text-muted">{x.relayKeyHint} {view.hasRelayKey ? x.keySet : x.keyMissing}</p>
+        <div className="flex flex-wrap items-center gap-4">
+          <button type="submit" className="btn btn-primary" disabled={busy || key.trim().length < 32}>{x.saveKey}</button>
+          {view.hasRelayKey && (
+            <button type="button" className="btn btn-secondary" disabled={busy}
+              onClick={() => void call(() => actor.setMailRelayKey(""), () => x.keyRemoved)}>{x.removeKey}</button>
+          )}
+        </div>
+      </form>
+      <div className="mt-3"><Toast status={status} /></div>
+      {view.lastError && (
+        <p className="mt-2 text-sm text-[var(--error)]">
+          {x.lastError(new Date(Number(view.lastError.at / 1_000_000n)).toLocaleString(t.locale), view.lastError.text)}
+        </p>
+      )}
+    </section>
   );
 }

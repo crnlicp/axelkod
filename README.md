@@ -69,39 +69,39 @@ After a mainnet deploy, **commit `.icp/data/`** (mainnet canister IDs) and `cani
 
 ### First admin
 
-1. Open `https://<web-id>.icp.net/admin` (later `https://axelkod.eu/admin`) and sign in with Internet Identity (a passkey).
+1. Open `https://<web-id>.icp.net/admin` (later `https://axelkod.se/admin`) and sign in with Internet Identity (a passkey).
 2. The page shows "Begär åtkomst" and your ID (principal). Copy it with the copy button.
 3. Run `FIRST_ADMIN=<principal> scripts/deploy.sh ic`, or just the add step:
    `icp canister call site addAdmin '(principal "<principal>")' -e ic --identity prod-identity --identity-password-file ~/.identity-pw`
 4. Reload `/admin`. Further admins are added from **Inställningar** in the admin.
 
-Admin identities are anchored on the frontend canister address, so the same passkey works on `*.icp.net` and on `axelkod.eu` (via `/.well-known/ii-alternative-origins`). Sign in for the first time only after the canister exists; do not change which canister serves the site later.
+Admin identities are anchored on the frontend canister address, so the same passkey works on `*.icp.net` and on `axelkod.se` (via `/.well-known/ii-alternative-origins`). Sign in for the first time only after the canister exists; do not change which canister serves the site later.
 
-## Custom domain (axelkod.eu)
+## Custom domain (axelkod.se)
 
-Follow these steps after the first mainnet deploy (`.well-known/ic-domains` already lists `axelkod.eu` and `www.axelkod.eu`).
+Follow these steps after the first mainnet deploy (`.well-known/ic-domains` already lists `axelkod.se` and `www.axelkod.se`).
 
 1. At the DNS provider, turn off any SSL/TLS or "universal SSL" offering for the domain.
 2. Add the records (`<web-id>` = the frontend canister ID from `.icp/data/mappings/ic.ids.json`):
 
    | Type | Host | Value |
    |---|---|---|
-   | ALIAS/ANAME (CNAME flattening) | `axelkod.eu` | `axelkod.eu.icp1.io` |
-   | TXT | `_canister-id.axelkod.eu` | `<web-id>` |
-   | CNAME | `_acme-challenge.axelkod.eu` | `_acme-challenge.axelkod.eu.icp2.io` |
+   | ALIAS/ANAME (CNAME flattening) | `axelkod.se` | `axelkod.se.icp1.io` |
+   | TXT | `_canister-id.axelkod.se` | `<web-id>` |
+   | CNAME | `_acme-challenge.axelkod.se` | `_acme-challenge.axelkod.se.icp2.io` |
 
    Apex domains can't use a plain CNAME; if the provider has no ALIAS/ANAME, ask before choosing another setup. Keep exactly one `_canister-id` TXT record.
-3. **www → apex:** set up URL forwarding (301) from `www.axelkod.eu` to `https://axelkod.eu` at the DNS provider; the IC can't redirect by hostname. If the provider can't forward, register `www.axelkod.eu` the same way (CNAME to `www.axelkod.eu.icp1.io`, plus its own `_canister-id` TXT and `_acme-challenge` CNAME); the canonical links point to the apex.
+3. **www → apex:** set up URL forwarding (301) from `www.axelkod.se` to `https://axelkod.se` at the DNS provider; the IC can't redirect by hostname. If the provider can't forward, register `www.axelkod.se` the same way (CNAME to `www.axelkod.se.icp1.io`, plus its own `_canister-id` TXT and `_acme-challenge` CNAME); the canonical links point to the apex.
 4. Validate, register and wait for `registered`:
 
    ```bash
-   curl -sL "https://icp.net/custom-domains/v1/axelkod.eu/validate" | jq
-   curl -sL -X POST "https://icp.net/custom-domains/v1/axelkod.eu" | jq
-   curl -sL "https://icp.net/custom-domains/v1/axelkod.eu" | jq '.data.registration_status'
+   curl -sL "https://icp.net/custom-domains/v1/axelkod.se/validate" | jq
+   curl -sL -X POST "https://icp.net/custom-domains/v1/axelkod.se" | jq
+   curl -sL "https://icp.net/custom-domains/v1/axelkod.se" | jq '.data.registration_status'
    ```
 
    On the office network `curl` fails for IC hosts (stale proxy CA, see RULES.md); run these from another network or after the system CA store is updated.
-5. Check `https://axelkod.eu`, then sign in at `https://axelkod.eu/admin`: you should get the same admin ID as on the canister address.
+5. Check `https://axelkod.se`, then sign in at `https://axelkod.se/admin`: you should get the same admin ID as on the canister address.
 
 ## Publishing SEO
 
@@ -156,8 +156,8 @@ Expected running cost: roughly **0.1T per month (about 0.1 USD)**. The 2T each c
 - [ ] Sign in at `https://<web-id>.icp.net/admin`, copy your ID, add yourself as admin (`FIRST_ADMIN=…`).
 - [ ] Optionally add a backup controller to both canisters.
 - [ ] DNS: disable provider TLS, add ALIAS + `_canister-id` TXT + `_acme-challenge` CNAME; www forwarding.
-- [ ] Validate and register `axelkod.eu`; wait for `registered`; check the site and admin sign-in on the domain.
+- [ ] Validate and register `axelkod.se`; wait for `registered`; check the site and admin sign-in on the domain.
 - [ ] Admin: fill in contact details (email, phone, org. nr, address) and check SEO texts; **Publicera**.
 - [ ] Have the privacy notice reviewed (legal basis, storage on the Internet Computer, IMY).
-- [ ] Submit `https://axelkod.eu/sitemap.xml` in Google Search Console / Bing Webmaster Tools (verification tokens go in Admin → SEO).
+- [ ] Submit `https://axelkod.se/sitemap.xml` in Google Search Console / Bing Webmaster Tools (verification tokens go in Admin → SEO).
 - [ ] Put a quarterly cycles check in the calendar.

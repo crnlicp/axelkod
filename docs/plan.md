@@ -96,7 +96,7 @@ At the end of each phase: deploy locally, run that phase's checks, and get sign-
 
 ### 6. Deploy + custom domain — In progress (local parts done; mainnet awaits approval)
 - [x] `scripts/deploy.sh local|ic`: mainnet as prod-identity with `--identity-password-file`, typed confirmation before the deploy and before adding the backend as frontend controller, cycles balance shown, `mops check` before and `mops deployed` after
-- [x] `.well-known/ic-domains` (`axelkod.eu`, `www.axelkod.eu`); `ii-alternative-origins` already in place
+- [x] `.well-known/ic-domains` (`axelkod.se`, `www.axelkod.se`); `ii-alternative-origins` already in place
 - [x] README: setup, local dev, tests, mainnet deploy, first admin, custom domain DNS + registration + www forwarding, Publish, cycles estimate (≈ 0.1T/month; ≈ 4.2T first deploy) and top-ups, safe upgrades, backup/export, manual-steps checklist
 - [x] Disk cleanup after local verification (unused PocketIC temp folders removed; `.icp/` kept)
 - [ ] Optional GitHub Actions workflow (not built; ask if wanted)
@@ -140,6 +140,6 @@ Goal: a completely new, modern, animated look (dark-first glow), a news section 
 | SEO publish | Backend holds the SEO settings. `presync` bakes them in at deploy; the admin's Publish uses `upload_assets` from an `authorize`d principal |
 | CSP | `sha256` hashes for inline hydration scripts, written into `_headers` for each file |
 | www → apex | Forwarding at the DNS provider (the IC can't redirect by hostname) |
-| II principals | Primary origin = frontend canister address; custom domain derives against it via `ii-alternative-origins` (user-sign-in skill; replaces the spec's `https://axelkod.eu`) |
+| II principals | Primary origin = frontend canister address; custom domain derives against it via `ii-alternative-origins` (user-sign-in skill; replaces the spec's `https://axelkod.se`) |
 | Redesign | Dark-first glow; Motion library (CSS start states, no inline styles); news with article pages baked at Publish/deploy; Security by design + Industries replace Why Axelkod (2026-11-24) |
 | Admin → frontend authorize | Backend canister is a controller of the frontend canister (user decision 2026-11-24) |

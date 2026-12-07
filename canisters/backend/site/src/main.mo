@@ -8,6 +8,7 @@ import MessagesLib "lib/Messages";
 import AdminsMixin "mixins/Admins";
 import ContactFormMixin "mixins/ContactForm";
 import HomeMixin "mixins/Home";
+import MailMixin "mixins/Mail";
 import MessagesMixin "mixins/Messages";
 import NewsMixin "mixins/News";
 import SettingsMixin "mixins/Settings";
@@ -22,6 +23,7 @@ actor class Backend(firstAdmin : ?Principal) {
   let counters : Types.Counters;
   let form : Types.FormState;
   let news : Types.NewsStore;
+  let mail : Types.MailState;
 
   // Only takes effect while there are no admins (first install); the last admin
   // can never be removed, so later deploys can't re-seed it.
@@ -33,9 +35,10 @@ actor class Backend(firstAdmin : ?Principal) {
   include AdminsMixin(admins);
   include MessagesMixin(admins, messages);
   include SettingsMixin(admins, config);
-  include ContactFormMixin(messages, counters, form);
+  include ContactFormMixin(messages, counters, form, mail);
   include NewsMixin(admins, news, counters, config);
   include HomeMixin(admins, config);
+  include MailMixin(admins, messages, mail, config);
 
   // raw_rand is async, so the form secret is created right after the first install.
   transient let _secretTimer = Timer.setTimer<system>(

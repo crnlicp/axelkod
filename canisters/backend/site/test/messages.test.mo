@@ -11,7 +11,7 @@ import Types "../src/types";
 func msg(id : Nat, createdAt : Int, status : Types.Status, name : Text) : Types.Message {
   {
     id; createdAt; name; email = "x@y.se"; phone = null; company = ?"ACME"; area = #software;
-    message = "Hej"; lang = #sv; status; adminNote = null;
+    message = "Hej"; lang = #sv; status; adminNote = null; replies = [];
   };
 };
 

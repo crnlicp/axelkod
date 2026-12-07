@@ -61,7 +61,7 @@ Follow RULES.md "Motoko backend" and "Motoko conventions": `mo:core` only, `mops
 **Data:**
 - `Message`: id, createdAt, name, email, phone?, company?, area, message, lang, status (`#new | #read | #handled`), adminNote?
 - `ContactInfo`: email, phone?, street?, postalCode?, city, orgNumber?, showAddress (bool), showPhone (bool)
-- `SeoSettings` per language (`sv`, `en`): title, metaDescription, keywords?, ogTitle?, ogDescription?, ogImageUrl, canonicalBaseUrl (default `https://axelkod.eu`), indexable (bool); global: organisation name, logo URL, sameAs links (LinkedIn etc.), Google/Bing site-verification tokens (optional)
+- `SeoSettings` per language (`sv`, `en`): title, metaDescription, keywords?, ogTitle?, ogDescription?, ogImageUrl, canonicalBaseUrl (default `https://axelkod.se`), indexable (bool); global: organisation name, logo URL, sameAs links (LinkedIn etc.), Google/Bing site-verification tokens (optional)
 - `SiteSettings`: retentionMonths (default 12), responseTimeText per language
 
 **Public methods:**
@@ -77,7 +77,7 @@ Follow RULES.md "Motoko backend" and "Motoko conventions": `mo:core` only, `mops
 
 ## Admin panel (`/admin`, `noindex`, excluded from the sitemap)
 - Login with **Internet Identity**; non-admins see "Access denied".
-- II principals depend on the origin. Per the `user-sign-in` skill the primary origin is the **frontend canister address** (`https://<frontend-id>.icp.net`), not the domain (a domain can lapse; a canister ID can't). The canister serves `/.well-known/ii-alternative-origins` listing `https://axelkod.eu` and `https://www.axelkod.eu`, and on the custom domain the client passes `derivationOrigin: https://<frontend-id>.icp.net`, so an admin keeps one principal on both.
+- II principals depend on the origin. Per the `user-sign-in` skill the primary origin is the **frontend canister address** (`https://<frontend-id>.icp.net`), not the domain (a domain can lapse; a canister ID can't). The canister serves `/.well-known/ii-alternative-origins` listing `https://axelkod.se` and `https://www.axelkod.se`, and on the custom domain the client passes `derivationOrigin: https://<frontend-id>.icp.net`, so an admin keeps one principal on both.
 - **Inbox:** list with new/read/handled filters, search, detail view, internal note, mark status, delete, CSV export, unread counter.
 - **Contact info:** edit all ContactInfo fields with a live preview.
 - **SEO** (per language tab): title (with a character counter, ~60), meta description (~155), OG title/description, OG image upload (written to the frontend canister under `/uploads/*` with `upload_asset`, ≤ 2 MB, kept across deploys by `_preserve`), canonical URL, index/noindex toggle, organisation JSON-LD fields, verification tokens, and a Google search-result preview.
@@ -117,7 +117,7 @@ Follow RULES.md "Motoko backend" and "Motoko conventions": `mo:core` only, `mops
   - `_preserve`: `/uploads/*` (OG images uploaded from admin).
 - Local development: `icp network start -d` with a local Internet Identity, and `icp deploy` with `--identity anonymous` (never `prod-identity` locally).
 - Production: `icp deploy -e ic` with `prod-identity`. Every mainnet step needs explicit approval.
-- **Custom domain** `axelkod.eu` and `www.axelkod.eu`, following the `custom-domains` skill: DNS records, the `.well-known/ic-domains` file (in `public/`, uploaded automatically) and the registration API call. Give step-by-step DNS instructions.
+- **Custom domain** `axelkod.se` and `www.axelkod.se`, following the `custom-domains` skill: DNS records, the `.well-known/ic-domains` file (in `public/`, uploaded automatically) and the registration API call. Give step-by-step DNS instructions.
   - The IC can't redirect by hostname. The www → apex redirect is set up at the DNS provider (URL forwarding). If the provider can't do that, register both hostnames and rely on the canonical link pointing to the apex.
 
 ## Quality requirements

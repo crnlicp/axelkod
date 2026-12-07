@@ -1,4 +1,5 @@
 // Cleaning and validation of the editable home-page sections.
+import Char "mo:core/Char";
 import Array "mo:core/Array";
 import Result "mo:core/Result";
 import Text "mo:core/Text";
@@ -75,14 +76,21 @@ module {
   /// Card background simulations the site can draw (app/lib/product-sims has the same ids).
   public let productBackgrounds : [Text] = ["", "prova-cra", "network"];
 
+  /// Product card images are uploaded to this site's /uploads/.
+  func isUpload(u : Text) : Bool {
+    u.startsWith(#text "/uploads/") and V.lengthIn(u, 10, 300) and not u.contains(#predicate(func c = c.isWhitespace() or c == '\"' or c == '<' or c == '>'));
+  };
+
   func product(it : Types.ProductItem, field : Text) : R<Types.ProductItem> {
     let url = V.singleLine(it.url);
+    let image = V.singleLine(it.image);
     switch (productText(it.sv, field # ".sv"), productText(it.en, field # ".en")) {
       case (#ok(sv), #ok(en)) {
         check(icons.find(func i = i == it.icon) != null, field # ".icon")
           .chain(func _ = check(url == "" or V.isHttpsUrl(url), field # ".url"))
           .chain(func _ = check(productBackgrounds.find(func b = b == it.background) != null, field # ".background"))
-          .mapOk(func _ = { icon = it.icon; status = it.status; url; background = it.background; sv; en });
+          .chain(func _ = check(image == "" or isUpload(image), field # ".image"))
+          .mapOk(func _ = { icon = it.icon; status = it.status; url; background = it.background; image; sv; en });
       };
       case (#err(e), _) { #err(e) };
       case (_, #err(e)) { #err(e) };

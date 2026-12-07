@@ -26,13 +26,14 @@ test("admin edits SEO, publishes, and the public pages carry the new head", asyn
     await page.getByLabel("Kanonisk bas-URL").fill("http://insecure.example");
     await page.getByRole("button", { name: "Spara", exact: true }).click();
     await expect(page.getByRole("status").filter({ hasText: "Ogiltigt värde: Svenska: kanonisk bas-URL" })).toBeVisible();
-    await page.getByLabel("Kanonisk bas-URL").fill("https://axelkod.eu");
+    await page.getByLabel("Kanonisk bas-URL").fill("https://axelkod.se");
 
     // OG image upload to /uploads/ (kept across deploys by _preserve).
     await page.locator("#seo-ogfile").setInputFiles("public/og-image.png");
     await expect(page.getByRole("status").filter({ hasText: "Bilden är uppladdad" })).toBeVisible({ timeout: 30_000 });
-    const ogUrl = await page.getByLabel("OG-bild (URL, 1200×630)").inputValue();
-    expect(ogUrl).toMatch(/^https:\/\/axelkod\.eu\/uploads\/og-\d+\.png$/);
+    // Stored as a site path, so it follows the canonical base URL.
+    const ogUrl = await page.getByLabel(/^OG-bild/).inputValue();
+    expect(ogUrl).toMatch(/^\/uploads\/og-\d+\.png$/);
 
     await page.getByRole("button", { name: "Spara", exact: true }).click();
     await expect(page.getByRole("status").filter({ hasText: "Sparat." })).toBeVisible();
@@ -48,13 +49,13 @@ test("admin edits SEO, publishes, and the public pages carry the new head", asyn
     site.on("console", (m) => m.type() === "error" && errors.push(m.text()));
     const res = await site.goto("/");
     await expect(site).toHaveTitle(`${marker} – Axelkod`);
-    await expect(site.locator('meta[property="og:image"]')).toHaveAttribute("content", ogUrl);
+    await expect(site.locator('meta[property="og:image"]')).toHaveAttribute("content", `https://axelkod.se${ogUrl}`);
     expect(res?.headers()["content-security-policy"]).toContain("script-src 'self' 'sha256-");
     expect(res?.headers()["x-frame-options"]).toBe("DENY");
     await site.waitForLoadState("networkidle");
     await expect(site).toHaveTitle(`${marker} – Axelkod`); // still there after hydration
     expect(errors).toEqual([]);
-    const ogRes = await site.goto(new URL(ogUrl).pathname);
+    const ogRes = await site.goto(ogUrl);
     expect(ogRes?.status()).toBe(200);
     expect(ogRes?.headers()["content-type"]).toBe("image/png");
     const sitemap = await (await site.goto("/sitemap.xml"))!.text();

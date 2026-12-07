@@ -19,7 +19,27 @@ module {
     lang : Lang;
     status : Status;
     adminNote : ?Text;
+    replies : [Reply]; // answers sent from the admin inbox, oldest first
   };
+
+  public type Reply = { at : Int; subject : Text; body : Text };
+
+  /// Outgoing mail goes through an off-chain relay (services/mail-relay), because a
+  /// canister can't speak SMTP. The relay holds the SMTP credentials; the canister only
+  /// holds the relay's URL and key, and never returns the key.
+  public type MailState = {
+    var relayUrl : Text; // https://…/send, "" = mail off
+    var relayKey : Text;
+    var notifyTo : Text; // new contact-form messages are sent here, "" = no notice
+    var signature : Text; // plain text appended to replies
+    var signatureImageUrl : Text; // banner under the signature: site path or https URL, "" = none
+    var lastError : ?{ at : Int; text : Text };
+  };
+
+  public type MailSettings = {
+    relayUrl : Text; notifyTo : Text; signature : Text; signatureImageUrl : Text;
+  };
+  public type MailView = MailSettings and { hasRelayKey : Bool; lastError : ?{ at : Int; text : Text } };
 
   public type ContactInfo = {
     email : Text;
@@ -142,6 +162,7 @@ module {
     #lastAdmin;
     #frontend : Text; // the frontend canister rejected authorize/deauthorize
     #conflict : Text; // e.g. slug already used
+    #mail : Text; // the mail relay is not set up or did not accept the mail
   };
 
   public type ContactInput = {
@@ -226,7 +247,8 @@ module {
   public type ProductStatus = { #live; #beta; #soon };
   public type ProductText = { title : Text; text : Text; cta : Text };
   /// `background`: a simulation id from `Home.productBackgrounds` ("" = none).
-  public type ProductItem = { icon : Text; status : ProductStatus; url : Text; background : Text; sv : ProductText; en : ProductText };
+  /// `image`: an uploaded picture (/uploads/…) shown behind the card ("" = none).
+  public type ProductItem = { icon : Text; status : ProductStatus; url : Text; background : Text; image : Text; sv : ProductText; en : ProductText };
   public type ProductSection = { sv : HomeHead; en : HomeHead; items : [ProductItem] };
   public type HomeContent = {
     hero : HomeHero; services : HomeSection; security : HomeSection; industries : HomeSection; products : ProductSection;

@@ -8,7 +8,7 @@ export type Dict = typeof svJson;
 const en: Dict = enJson;
 const dicts: Record<Lang, Dict> = { sv: svJson, en };
 
-export const SITE_URL = "https://axelkod.eu";
+export const SITE_URL = "https://axelkod.se";
 export const DEFAULT_RETENTION_MONTHS = 12;
 
 export const PATHS = {

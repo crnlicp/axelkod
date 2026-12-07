@@ -69,8 +69,8 @@ test("published news: landing cards, list pages, article pages, removal", async 
     await expect(site.locator(".prose-ax h2")).toHaveText("Rubrik 2");
     await expect(site.locator(".prose-ax strong")).toHaveText("fet");
     await expect(site).toHaveTitle(`Svensk nyhet 2 ${tag} – Axelkod AB`);
-    await expect(site.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://axelkod.eu/nyheter/${tag}-2`);
-    await expect(site.locator('link[hreflang="en"]')).toHaveAttribute("href", `https://axelkod.eu/en/news/${tag}-2`);
+    await expect(site.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://axelkod.se/nyheter/${tag}-2`);
+    await expect(site.locator('link[hreflang="en"]')).toHaveAttribute("href", `https://axelkod.se/en/news/${tag}-2`);
     const ld = JSON.parse((await site.locator('script[type="application/ld+json"]').textContent()) ?? "{}");
     expect(ld["@type"]).toBe("NewsArticle");
     const res = await site.goto(`/nyheter/${tag}-2`);

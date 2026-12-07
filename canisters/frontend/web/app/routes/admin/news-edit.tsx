@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { NewsArea, NewsStatus, type NewsInput, type NewsLang } from "../../bindings/site";
 import { useAdminLang } from "../../admin/i18n";
 import { fromLocalInput, isCoverUrl, slugify, toLocalInput } from "../../admin/news";
+import { ImagePreview } from "../../admin/image-preview";
 import { uploadImage } from "../../admin/publish";
 import { errMessage, type BackendErr } from "../../admin/result";
 import { useAdmin } from "../../admin/session";
@@ -132,6 +133,7 @@ export default function NewsEdit() {
                   disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); }} />
               </div>
               <p id="nw-cover-hint" className="mt-1 text-sm text-muted">{x.coverHint}</p>
+              {form.coverUrl && <ImagePreview value={form.coverUrl} className="aspect-[1200/630] w-full max-w-md object-cover" />}
             </div>
           </section>
 

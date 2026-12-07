@@ -36,7 +36,7 @@ test("presync bakes the backend's SEO settings at deploy", async ({ page }) => {
     await expect(page).toHaveTitle(marker);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
     const sitemap = await (await page.goto("/sitemap.xml"))!.text();
-    expect(sitemap).not.toContain("<loc>https://axelkod.eu/en/</loc>"); // noindex pages leave the sitemap
+    expect(sitemap).not.toContain("<loc>https://axelkod.se/en/</loc>"); // noindex pages leave the sitemap
   } finally {
     if (newsId !== null) await api.actor.deleteNews(newsId);
     await api.actor.setSeoSettings(original.ok.settings);

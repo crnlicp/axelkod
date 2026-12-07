@@ -39,6 +39,19 @@ module {
     lengthIn(t, 9, 500) and t.startsWith(#text "https://") and not t.contains(#predicate(func c = c.isWhitespace() or c == '\"' or c == '<' or c == '>'));
   };
 
+  /// A path on this site ("/og-image.png"), resolved against the canonical base URL
+  /// wherever a full address is needed, so it follows a change of domain.
+  public func isSitePath(t : Text) : Bool {
+    lengthIn(t, 2, 300) and t.startsWith(#char '/') and not t.startsWith(#text "//")
+      and not t.contains(#predicate(func c = c.isWhitespace() or c == '\"' or c == '<' or c == '>' or c == '\\'));
+  };
+
+  /// An image address: a path on this site or a full https URL.
+  public func isImageUrl(t : Text) : Bool = isSitePath(t) or isHttpsUrl(t);
+
+  /// Full address of `u`: site paths get `base` (without trailing slash) in front.
+  public func absolute(u : Text, base : Text) : Text = if (isSitePath(u)) base # u else u;
+
   /// Site-verification tokens end up in HTML attributes: letters, digits, '-' and '_' only.
   public func isToken(t : Text) : Bool {
     lengthIn(t, 1, 100) and not t.contains(#predicate(func c = not (c.isAlphabetic() or c.isDigit() or c == '-' or c == '_')));

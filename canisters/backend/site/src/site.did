@@ -57,22 +57,22 @@ type SeoLang =
 type Result_9 = 
  variant {
    err: Error;
-   ok: ContactInfo;
+   ok: HomeHero;
  };
 type Result_8 = 
  variant {
    err: Error;
-   ok: HomeHero;
+   ok: ProductSection;
  };
 type Result_7 = 
  variant {
    err: Error;
-   ok: ProductSection;
+   ok: HomeSection;
  };
 type Result_6 = 
  variant {
    err: Error;
-   ok: HomeSection;
+   ok: MailView;
  };
 type Result_5 = 
  variant {
@@ -94,45 +94,55 @@ type Result_2 =
    err: SubmitError;
    ok: nat;
  };
-type Result_17 = 
+type Result_19 = 
  variant {
    err: Error;
    ok: HomeContent;
  };
-type Result_16 = 
+type Result_18 = 
  variant {
    err: Error;
    ok: vec News;
  };
-type Result_15 = 
+type Result_17 = 
  variant {
    err: Error;
    ok: text;
  };
-type Result_14 = 
+type Result_16 = 
  variant {
    err: SubmitError;
    ok: text;
  };
-type Result_13 = 
+type Result_15 = 
  variant {
    err: Error;
    ok: SeoState;
  };
-type Result_12 = 
+type Result_14 = 
  variant {
    err: Error;
    ok: vec AdminView;
  };
-type Result_11 = 
+type Result_13 = 
  variant {
    err: Error;
    ok: MessagePage;
  };
-type Result_10 = 
+type Result_12 = 
  variant {
    err: Error;
    ok: int;
+ };
+type Result_11 = 
+ variant {
+   err: Error;
+   ok: Reply;
+ };
+type Result_10 = 
+ variant {
+   err: Error;
+   ok: ContactInfo;
  };
 type Result_1 = 
  variant {
@@ -146,6 +156,12 @@ type Result =
  variant {
    err: Error;
    ok: News;
+ };
+type Reply = 
+ record {
+   at: int;
+   body: text;
+   subject: text;
  };
 type PublicContact = 
  record {
@@ -192,6 +208,7 @@ type ProductItem =
    background: text;
    en: ProductText;
    icon: text;
+   image: text;
    status: ProductStatus;
    sv: ProductText;
    url: text;
@@ -287,7 +304,27 @@ type Message =
    message: text;
    name: text;
    phone: opt text;
+   replies: vec Reply;
    status: Status;
+ };
+type MailView = 
+ record {
+   hasRelayKey: bool;
+   lastError: opt record {
+                    at: int;
+                    "text": text;
+                  };
+   notifyTo: text;
+   relayUrl: text;
+   signature: text;
+   signatureImageUrl: text;
+ };
+type MailSettings = 
+ record {
+   notifyTo: text;
+   relayUrl: text;
+   signature: text;
+   signatureImageUrl: text;
  };
 type Lang = 
  variant {
@@ -368,6 +405,7 @@ type Error =
    frontend: text;
    invalid: text;
    lastAdmin;
+   mail: text;
    notAuthorized;
    notFound;
  };
@@ -400,37 +438,45 @@ type ContactInfo =
 type Backend = 
  service {
    addAdmin: (p: principal) -> (Result_3);
-   adminGetHome: () -> (Result_17) query;
-   adminListNews: () -> (Result_16) query;
+   adminGetHome: () -> (Result_19) query;
+   adminListNews: () -> (Result_18) query;
    createNews: (input: NewsInput) -> (Result);
    deleteMessage: (id: nat) -> (Result_3);
    deleteNews: (id: nat) -> (Result_3);
-   exportMessagesCsv: () -> (Result_15) query;
-   getContactInfo: () -> (Result_9) query;
-   getFormToken: (nonce: text) -> (Result_14) query;
+   exportMessagesCsv: () -> (Result_17) query;
+   getContactInfo: () -> (Result_10) query;
+   getFormToken: (nonce: text) -> (Result_16) query;
    /// The published sections, as baked into the site.
    getHome: () -> (HomeContent) query;
+   getMailSettings: () -> (Result_6) query;
    getNews: (slug: text, lang: Lang) -> (opt NewsArticle) query;
    getPublicConfig: () -> (PublicConfig) query;
-   getSeoSettings: () -> (Result_13) query;
+   getSeoSettings: () -> (Result_15) query;
    getSiteSettings: () -> (Result_4) query;
-   listAdmins: () -> (Result_12) query;
+   listAdmins: () -> (Result_14) query;
    listMessages: (filter: MessageFilter, page: PageRequest) ->
-    (Result_11) query;
+    (Result_13) query;
    listNews: (lang: Lang, offset: nat, limit: nat) -> (NewsPage) query;
    /// Called by the admin UI after Publish has written the SEO files to the frontend.
-   markSeoPublished: () -> (Result_10);
+   markSeoPublished: () -> (Result_12);
    /// All published articles in both languages (public data), for baking pages.
    publishedNews: () -> (vec News) query;
    removeAdmin: (p: principal) -> (Result_3);
+   /// Mails `body` (plus the signature) to the sender of message `id` and records it.
+   replyToMessage: (id: nat, subject: text, body: text) -> (Result_11);
    /// Controller-only: clears the global rate-limit window, e.g. after a bot used up
    /// the daily quota (or between local test runs). Single-use tokens stay recorded.
    resetFormLimits: () -> (Result_3);
-   setContactInfo: (c: ContactInfo) -> (Result_9);
-   setHomeHero: (hero: HomeHero) -> (Result_8);
-   setHomeProducts: (section: ProductSection) -> (Result_7);
+   /// Sends a short test mail to the notice address.
+   sendTestMail: () -> (Result_3);
+   setContactInfo: (c: ContactInfo) -> (Result_10);
+   setHomeHero: (hero: HomeHero) -> (Result_9);
+   setHomeProducts: (section: ProductSection) -> (Result_8);
    /// One section per call keeps each request well under the ingress size limit.
-   setHomeSection: (key: HomeKey, section: HomeSection) -> (Result_6);
+   setHomeSection: (key: HomeKey, section: HomeSection) -> (Result_7);
+   /// Write-only: the key is never returned. "" removes it, which turns mail off.
+   setMailRelayKey: (key: text) -> (Result_3);
+   setMailSettings: (s: MailSettings) -> (Result_6);
    setNote: (id: nat, note: text) -> (Result_3);
    setSeoSettings: (s: SeoSettings) -> (Result_5);
    setSiteSettings: (s: SiteSettings) -> (Result_4);

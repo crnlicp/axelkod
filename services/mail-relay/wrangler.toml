@@ -1,0 +1,17 @@
+# Cloudflare Worker that sends the site canister's mail through Proton Mail SMTP.
+# Deploy:   cd services/mail-relay && npx wrangler deploy
+# Secrets (never in this file or in git):
+#   npx wrangler secret put SMTP_TOKEN   # the Proton Mail SMTP token
+#   npx wrangler secret put RELAY_KEY    # e.g. `openssl rand -base64 48`; the same key goes into Admin → Contact details
+# Then set the relay address https://<name>.<account>.workers.dev/send in Admin → Contact details.
+name = "axelkod-mail-relay"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+SMTP_HOST = "smtp.protonmail.ch"
+SMTP_PORT = "587"
+# The Proton address the SMTP token was created for: it is the login and the From address.
+SMTP_USER = "info@axelkod.se"
+FROM_NAME = "Axelkod AB"

@@ -110,7 +110,7 @@ suite("Contact input", func() {
     let ms : Types.Messages = Map.empty();
     let m : Types.Message = {
       id = 0; createdAt = 0; name = "A"; email = "a@b.se"; phone = null; company = null;
-      area = #other; message = "x"; lang = #sv; status = #new; adminNote = null;
+      area = #other; message = "x"; lang = #sv; status = #new; adminNote = null; replies = [];
     };
     ms.add(1, { m with id = 1; createdAt = now - 2 * 86_400 * s });
     ms.add(2, { m with id = 2; createdAt = now - 3600 * s });

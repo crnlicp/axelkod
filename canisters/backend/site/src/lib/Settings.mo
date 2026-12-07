@@ -61,7 +61,7 @@ module {
       .chain(func _ = check(V.optLengthIn(clean.keywords, 300), lang # ".keywords"))
       .chain(func _ = check(V.optLengthIn(clean.ogTitle, 120), lang # ".ogTitle"))
       .chain(func _ = check(V.optLengthIn(clean.ogDescription, 320), lang # ".ogDescription"))
-      .chain(func _ = check(V.isHttpsUrl(clean.ogImageUrl), lang # ".ogImageUrl"))
+      .chain(func _ = check(V.isImageUrl(clean.ogImageUrl), lang # ".ogImageUrl"))
       .chain(func _ = check(V.isHttpsUrl(clean.canonicalBaseUrl), lang # ".canonicalBaseUrl"))
       .mapOk(func _ = clean);
   };
@@ -80,7 +80,7 @@ module {
     switch (seoLang(s.sv, "sv"), seoLang(s.en, "en"), optToken(s.googleVerification, "googleVerification"), optToken(s.bingVerification, "bingVerification")) {
       case (#ok(sv), #ok(en), #ok(google), #ok(bing)) {
         check(V.lengthIn(organisationName, 1, 120), "organisationName")
-          .chain(func _ = check(V.isHttpsUrl(logoUrl), "logoUrl"))
+          .chain(func _ = check(V.isImageUrl(logoUrl), "logoUrl"))
           .chain(func _ = check(sameAs.size() <= 10 and sameAs.all(V.isHttpsUrl), "sameAs"))
           .mapOk(func _ = { sv; en; organisationName; logoUrl; sameAs; googleVerification = google; bingVerification = bing });
       };

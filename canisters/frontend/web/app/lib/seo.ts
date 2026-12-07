@@ -5,26 +5,26 @@ import type { PublicConfig, SeoSettings } from "../bindings/site";
 import { dict, PATHS, type Lang, type Page } from "./i18n";
 import { DATA_ID, type PageTexts, type SeoData } from "./seo-head";
 
-const base = "https://axelkod.eu";
+const base = "https://axelkod.se";
 
 /** Used for the prerender; the deploy-time bake replaces it with the backend's settings. */
 export const DEFAULT_SEO: SeoData = {
   sv: {
     title: dict("sv").seo.homeTitle,
     metaDescription: dict("sv").seo.homeDescription,
-    ogImageUrl: `${base}/og-image.png`,
+    ogImageUrl: "/og-image.png",
     canonicalBaseUrl: base,
     indexable: true,
   },
   en: {
     title: dict("en").seo.homeTitle,
     metaDescription: dict("en").seo.homeDescription,
-    ogImageUrl: `${base}/og-image.png`,
+    ogImageUrl: "/og-image.png",
     canonicalBaseUrl: base,
     indexable: true,
   },
   organisationName: "Axelkod AB",
-  logoUrl: `${base}/icon-512.png`,
+  logoUrl: "/icon-512.png",
   sameAs: [],
   contact: { city: "Mölndal" },
 };
