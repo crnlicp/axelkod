@@ -115,6 +115,33 @@ Contact details (including the map snapshot made from the coordinates, see below
 
 Admin → Kontaktuppgifter takes latitude/longitude. On save the admin's browser draws OpenStreetMap tiles into an image and uploads it to `/uploads/map-*.jpg`; the site shows that file behind the contact card (credited "© OpenStreetMap"), so visitors never contact OpenStreetMap. Empty coordinates remove the map.
 
+## Outgoing mail (Cloudflare Worker relay)
+
+A canister can't speak SMTP, so the site posts each mail over HTTPS to a small Cloudflare Worker ([services/mail-relay](services/mail-relay)), which sends it through Proton Mail (`smtp.protonmail.ch:587`, STARTTLS). The Proton SMTP token is only stored as an encrypted Worker secret. The canister holds just the relay address and a relay key. The key is write-only and can't read or reuse the token.
+
+What it sends:
+- **New contact messages** go to the notice address (default `info@axelkod.se`) with `Reply-To` set to the sender, so **Reply** in Proton Mail answers the visitor directly.
+- **Replies from Admin → Inkorg** go to the sender with the email signature (text plus `/email-signature.png`) and the quoted message; the message is marked handled.
+- A **test mail** from Admin → Kontaktuppgifter.
+
+Setup (once, with a Cloudflare account):
+
+1. In Proton Mail: Settings → IMAP/SMTP → SMTP tokens, create a token for `info@axelkod.se` (needs a paid plan with a custom domain). `SMTP_USER` in [wrangler.toml](services/mail-relay/wrangler.toml) must be the address the token belongs to; it is also the From address.
+2. Deploy the Worker and set its two secrets (they never go in a file or git):
+
+   ```bash
+   cd services/mail-relay
+   npx wrangler login
+   npx wrangler secret put SMTP_TOKEN          # paste the Proton SMTP token
+   openssl rand -base64 48                     # make a relay key, keep it for step 3
+   npx wrangler secret put RELAY_KEY           # paste that key
+   npx wrangler deploy                         # prints https://axelkod-mail-relay.<account>.workers.dev
+   ```
+3. Admin → **Kontaktuppgifter** → **E-post och signatur**: set **Reläadress** to `https://axelkod-mail-relay.<account>.workers.dev/send`, check the notice address and signature, **Spara**; paste the key in **Relänyckel**, **Spara nyckel**; then **Skicka testmejl**. The last error, if any, is shown there.
+4. To rotate: create a new Proton token and run `wrangler secret put SMTP_TOKEN` again (no canister change). A new relay key must be set both with `wrangler secret put RELAY_KEY` and in the admin.
+
+A message is always stored in the inbox, even if the notice mail fails. Each mail is one non-replicated HTTPS outcall (a few million cycles).
+
 ## Cycles: cost and top-ups
 
 1T cycles ≈ 1 USD (set by the NNS; check the current rate).
@@ -157,6 +184,7 @@ Expected running cost: roughly **0.1T per month (about 0.1 USD)**. The 2T each c
 - [ ] Optionally add a backup controller to both canisters.
 - [ ] DNS: disable provider TLS, add ALIAS + `_canister-id` TXT + `_acme-challenge` CNAME; www forwarding.
 - [ ] Validate and register `axelkod.se`; wait for `registered`; check the site and admin sign-in on the domain.
+- [ ] Mail relay: Proton SMTP token, `wrangler secret put SMTP_TOKEN` / `RELAY_KEY`, `wrangler deploy`; relay address and key in Admin → Kontaktuppgifter; send a test mail.
 - [ ] Admin: fill in contact details (email, phone, org. nr, address) and check SEO texts; **Publicera**.
 - [ ] Have the privacy notice reviewed (legal basis, storage on the Internet Computer, IMY).
 - [ ] Submit `https://axelkod.se/sitemap.xml` in Google Search Console / Bing Webmaster Tools (verification tokens go in Admin → SEO).

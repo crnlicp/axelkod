@@ -5,6 +5,7 @@ import { errMessage, type BackendErr } from "../../admin/result";
 import { useAdmin } from "../../admin/session";
 import { Toast } from "../../admin/toast";
 import { ImagePreview } from "../../admin/image-preview";
+import { ImageDrop } from "../../admin/image-drop";
 import { publishSeo, uploadImage } from "../../admin/publish";
 import { HOME_ICON_KEYS, iconSvg } from "../../lib/home-icons";
 import { decrypt } from "../../lib/cipher";
@@ -55,14 +56,11 @@ function ProductImage({ id, value, onChange }: { id: string; value: string; onCh
   }
   return (
     <div className="sm:col-span-2">
-      <label htmlFor={`${id}-img`} className="font-medium">{h.image}</label>
+      <p className="font-medium">{h.image}</p>
       <p id={`${id}-img-hint`} className="text-sm text-muted">{h.imageHint}</p>
-      <div className="mt-2 flex flex-wrap items-center gap-3">
-        <input id={`${id}-img`} type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} aria-describedby={`${id}-img-hint`}
-          className="text-sm" onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ""; }} />
-        {busy && <span role="status" className="text-sm text-muted">{h.uploading}</span>}
-        {value && !busy && <button type="button" className="btn btn-secondary" onClick={() => onChange("")}>{h.removeImage}</button>}
-      </div>
+      <ImageDrop id={`${id}-img`} title={h.dropImage} hint={t.seo.imageHint} button={h.uploadImage} busy={busy} busyText={h.uploading}
+        describedBy={`${id}-img-hint`} onFile={(f) => void pick(f)} />
+      {value && !busy && <button type="button" className="btn btn-secondary mt-2" onClick={() => onChange("")}>{h.removeImage}</button>}
       {error && <p role="alert" className="mt-1 text-sm text-[var(--error)]">{error}</p>}
       {value && <ImagePreview value={value} className="aspect-video w-full max-w-md object-cover" />}
     </div>
