@@ -94,6 +94,23 @@ await render(
   1200, 630, join(pub, "og-image.png"),
 );
 
+// Email signature banner: same design as the OG image, Swedish tagline only.
+// Rendered at 2x (1200x300) so it stays sharp when mail clients show it at 600x150.
+await render(
+  `<div style="width:600px;height:150px;zoom:2;background:${NAVY};display:flex;align-items:center;gap:24px;padding:0 32px;box-sizing:border-box;position:relative;overflow:hidden">
+     <svg style="position:absolute;inset:0" width="600" height="150" fill="none" stroke="${TEAL}" stroke-width="1.5" opacity=".35">
+       <path d="M470,0 V30 L495,55 H600"/><path d="M520,150 V120 L545,95 H600"/>
+       <circle cx="495" cy="55" r="4" fill="${NAVY}"/><circle cx="545" cy="95" r="4" fill="${NAVY}"/>
+     </svg>
+     <div style="height:104px;aspect-ratio:525/612;position:relative">${symbolSvg("#fff").replace("<svg ", '<svg width="100%" height="100%" ')}</div>
+     <div style="position:relative;color:#fff">
+       <div style="font:700 56px/0.9 Barlow;letter-spacing:1px">AXELKOD</div>
+       <div style="font:700 20px/1.2 Barlow;color:${TEAL};margin-top:10px;text-transform:uppercase;letter-spacing:.5px">Mjukvara. Säkerhet. Leverans.</div>
+     </div>
+   </div>`,
+  1200, 300, join(pub, "email-signature.png"),
+);
+
 await browser.close();
 rmSync(tmp, { recursive: true, force: true });
 console.log("brand assets written to public/");
