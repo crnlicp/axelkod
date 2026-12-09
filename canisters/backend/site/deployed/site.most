@@ -1,2 +1,654 @@
-// Version: 1.0.0
-actor { };
+// Version: 4.0.0
+type Area__18292565 = {#other; #parts; #security; #software};
+type Area__473652527 = {#other; #parts; #security; #software};
+type Area__842528887 = {#other; #parts; #security; #software};
+type Config__310307062 =
+  {
+    var contact : ContactInfo__321062423;
+    var homeDraft : HomeContent__461574258;
+    var homePublished : HomeContent__461574258;
+    var seo : SeoSettings__635281227;
+    var seoPublishedAt : ?Int;
+    var seoUpdatedAt : Int;
+    var site : SiteSettings__890356000
+  };
+type ContactInfo__214366813 =
+  {
+    city : Text;
+    email : Text;
+    mapLat : ?Float;
+    mapLon : ?Float;
+    mapUrl : ?Text;
+    orgNumber : ?Text;
+    phone : ?Text;
+    postalCode : ?Text;
+    showAddress : Bool;
+    showPhone : Bool;
+    street : ?Text
+  };
+type ContactInfo__321062423 =
+  {
+    city : Text;
+    email : Text;
+    mapLat : ?Float;
+    mapLon : ?Float;
+    mapUrl : ?Text;
+    orgNumber : ?Text;
+    phone : ?Text;
+    postalCode : ?Text;
+    showAddress : Bool;
+    showPhone : Bool;
+    street : ?Text
+  };
+type ContactInfo__488718445 =
+  {
+    city : Text;
+    email : Text;
+    mapLat : ?Float;
+    mapLon : ?Float;
+    mapUrl : ?Text;
+    orgNumber : ?Text;
+    phone : ?Text;
+    postalCode : ?Text;
+    showAddress : Bool;
+    showPhone : Bool;
+    street : ?Text
+  };
+type ContactInfo__626293382 =
+  {
+    city : Text;
+    email : Text;
+    mapLat : ?Float;
+    mapLon : ?Float;
+    mapUrl : ?Text;
+    orgNumber : ?Text;
+    phone : ?Text;
+    postalCode : ?Text;
+    showAddress : Bool;
+    showPhone : Bool;
+    street : ?Text
+  };
+type Data__665548332<K, V> =
+  {var count : Nat__428897543; kvs : [var ?(K, V)]};
+type HeroLang__261057321 =
+  {cta : Text; cta2 : Text; eyebrow : Text; subtitle : Text; words : [Text]};
+type HeroLang__33213671 =
+  {cta : Text; cta2 : Text; eyebrow : Text; subtitle : Text; words : [Text]};
+type HeroLang__408115069 =
+  {cta : Text; cta2 : Text; eyebrow : Text; subtitle : Text; words : [Text]};
+type HeroLang__514401776 =
+  {cta : Text; cta2 : Text; eyebrow : Text; subtitle : Text; words : [Text]};
+type HeroVisuals__879957578 =
+  {
+    beacon : {lat : Float; lon : Float};
+    globe : Bool;
+    globeSize : Nat;
+    logo : Bool;
+    logoDepth : Nat;
+    logoInGlobe : Bool;
+    network : Bool
+  };
+type HomeContent__461574258 =
+  {
+    hero : HomeHero__687637680;
+    industries : HomeSection__217384070;
+    security : HomeSection__217384070;
+    services : HomeSection__217384070
+  };
+type HomeContent__875029434 =
+  {
+    hero : HomeHero__815009051;
+    industries : HomeSection__54194430;
+    products : ProductSection__658083926;
+    security : HomeSection__54194430;
+    services : HomeSection__54194430
+  };
+type HomeHead__113574257 = {eyebrow : Text; intro : Text; title : Text};
+type HomeHead__158241083 = {eyebrow : Text; intro : Text; title : Text};
+type HomeHead__499264541 = {eyebrow : Text; intro : Text; title : Text};
+type HomeHead__968439243 = {eyebrow : Text; intro : Text; title : Text};
+type HomeHero__668116049 =
+  {
+    en : HeroLang__33213671;
+    highlight : Nat;
+    sv : HeroLang__33213671;
+    trust : [HomeItem__887190634]
+  };
+type HomeHero__687637680 =
+  {
+    en : HeroLang__408115069;
+    highlight : Nat;
+    sv : HeroLang__408115069;
+    trust : [HomeItem__747662112]
+  };
+type HomeHero__775564635 =
+  {
+    ciphers : [Nat];
+    en : HeroLang__514401776;
+    highlights : [Nat];
+    sv : HeroLang__514401776;
+    trust : [HomeItem__200941349];
+    visuals :
+      {
+        beacon : {lat : Float; lon : Float};
+        globe : Bool;
+        globeSize : Nat;
+        logo : Bool;
+        logoDepth : Nat;
+        logoInGlobe : Bool;
+        network : Bool
+      }
+  };
+type HomeHero__815009051 =
+  {
+    ciphers : [Nat];
+    en : HeroLang__261057321;
+    highlights : [Nat];
+    sv : HeroLang__261057321;
+    trust : [HomeItem__508423304];
+    visuals : HeroVisuals__879957578
+  };
+type HomeItem__200941349 =
+  {
+    en : HomeText__590327973;
+    icon : Text;
+    sv : HomeText__590327973;
+    visual : Text
+  };
+type HomeItem__508423304 =
+  {
+    en : HomeText__428613173;
+    icon : Text;
+    sv : HomeText__428613173;
+    visual : Text
+  };
+type HomeItem__747662112 =
+  {
+    en : HomeText__236785753;
+    icon : Text;
+    sv : HomeText__236785753;
+    visual : Text
+  };
+type HomeItem__887190634 =
+  {
+    en : HomeText__219659069;
+    icon : Text;
+    sv : HomeText__219659069;
+    visual : Text
+  };
+type HomeSection__217384070 =
+  {
+    en : HomeHead__499264541;
+    items : [HomeItem__747662112];
+    sv : HomeHead__499264541
+  };
+type HomeSection__229154054 =
+  {
+    en : HomeHead__158241083;
+    items : [HomeItem__887190634];
+    sv : HomeHead__158241083
+  };
+type HomeSection__54194430 =
+  {
+    en : HomeHead__113574257;
+    items : [HomeItem__508423304];
+    sv : HomeHead__113574257
+  };
+type HomeSection__686706468 =
+  {
+    en : HomeHead__968439243;
+    items : [HomeItem__200941349];
+    sv : HomeHead__968439243
+  };
+type HomeText__219659069 = {text : Text; title : Text};
+type HomeText__236785753 = {text : Text; title : Text};
+type HomeText__428613173 = {text : Text; title : Text};
+type HomeText__590327973 = {text : Text; title : Text};
+type Internal__617616743<K, V> =
+  {children : [var ?Node__400757006<K, V>]; data : Data__665548332<K, V>};
+type Lang__196210038 = {#en; #sv};
+type Lang__408286944 = {#en; #sv};
+type Lang__747473 = {#en; #sv};
+type Leaf__911158411<K, V> = {data : Data__665548332<K, V>};
+type MailState__558395326 =
+  {
+    var lastError : ?{at : Int; text : Text};
+    var notifyTo : Text;
+    var relayKey : Text;
+    var relayUrl : Text;
+    var signature : Text;
+    var signatureImageUrl : Text
+  };
+type Map__30440623<K, V> =
+  {var root : Node__400757006<K, V>; var size : Nat__428897543};
+type Map__325781230<K, V> = Map__51224778<K, V>;
+type Map__51224778<K, V> = Map__30440623<K, V>;
+type Message__136060508 =
+  {
+    adminNote : ?Text;
+    area : Area__473652527;
+    company : ?Text;
+    createdAt : Int;
+    email : Text;
+    id : Nat;
+    lang : Lang__408286944;
+    message : Text;
+    name : Text;
+    phone : ?Text;
+    replies : [Reply__1042997391];
+    status : Status__230885163
+  };
+type Message__712416461 =
+  {
+    adminNote : ?Text;
+    area : Area__842528887;
+    company : ?Text;
+    createdAt : Int;
+    email : Text;
+    id : Nat;
+    lang : Lang__747473;
+    message : Text;
+    name : Text;
+    phone : ?Text;
+    status : Status__715867526
+  };
+type Nat__428897543 = Nat__920180692;
+type Nat__920180692 = Nat;
+type NewActor__357301842 =
+  {
+    admins : Map__325781230<Principal, Int>;
+    config : Config__310307062;
+    counters : {var nextMessageId : Nat; var nextNewsId : Nat};
+    form :
+      {
+        recent : Queue__782403922<Int>;
+        var secret : Blob;
+        usedTokens : Map__325781230<Text, Int>
+      };
+    messages : Map__325781230<Nat, Message__712416461>;
+    news : Map__325781230<Nat, News__219030162>
+  };
+type NewConfig__1008279223 =
+  {
+    var contact : ContactInfo__626293382;
+    var homeDraft : NewHome__1072019455;
+    var homePublished : NewHome__1072019455;
+    var seo : SeoSettings__255036104;
+    var seoPublishedAt : ?Int;
+    var seoUpdatedAt : Int;
+    var site : SiteSettings__741116801
+  };
+type NewConfig__509671982 =
+  {
+    var contact : ContactInfo__488718445;
+    var homeDraft : NewHome__958849870;
+    var homePublished : NewHome__958849870;
+    var seo : SeoSettings__395923986;
+    var seoPublishedAt : ?Int;
+    var seoUpdatedAt : Int;
+    var site : SiteSettings__137549930
+  };
+type NewHero__556330370 =
+  {
+    ciphers : [Nat];
+    en : HeroLang__33213671;
+    highlights : [Nat];
+    sv : HeroLang__33213671;
+    trust : [HomeItem__887190634];
+    visuals :
+      {
+        beacon : {lat : Float; lon : Float};
+        globe : Bool;
+        globeSize : Nat;
+        logo : Bool;
+        logoDepth : Nat;
+        logoInGlobe : Bool;
+        network : Bool
+      }
+  };
+type NewHome__1072019455 =
+  {
+    hero : NewHero__556330370;
+    industries : HomeSection__229154054;
+    products : ProductSection__164331184;
+    security : HomeSection__229154054;
+    services : HomeSection__229154054
+  };
+type NewHome__958849870 =
+  {
+    hero : HomeHero__775564635;
+    industries : HomeSection__686706468;
+    products :
+      {
+        en : HomeHead__968439243;
+        items : [NewProduct__784557090];
+        sv : HomeHead__968439243
+      };
+    security : HomeSection__686706468;
+    services : HomeSection__686706468
+  };
+type NewMessage__367069953 =
+  {
+    adminNote : ?Text;
+    area : Area__18292565;
+    company : ?Text;
+    createdAt : Int;
+    email : Text;
+    id : Nat;
+    lang : Lang__196210038;
+    message : Text;
+    name : Text;
+    phone : ?Text;
+    replies : [Reply__772933021];
+    status : Status__245732268
+  };
+type NewProduct__784557090 =
+  {
+    background : Text;
+    en : ProductText__160384301;
+    icon : Text;
+    image : Text;
+    status : ProductStatus__718920127;
+    sv : ProductText__160384301;
+    url : Text
+  };
+type NewsArea__370562932 = {#company; #parts; #security; #software};
+type NewsLang__163855807 =
+  {body : Text; coverAlt : Text; excerpt : Text; title : Text};
+type NewsLang__310562415 =
+  {body : Text; coverAlt : Text; excerpt : Text; title : Text};
+type NewsStatus__1011365764 = {#draft; #published};
+type News__219030162 =
+  {
+    area : ?{#company; #parts; #security; #software};
+    coverUrl : ?Text;
+    createdAt : Int;
+    en : ?NewsLang__163855807;
+    id : Nat;
+    publishedAt : Int;
+    slug : Text;
+    status : {#draft; #published};
+    sv : NewsLang__163855807;
+    updatedAt : Int
+  };
+type News__592471817 =
+  {
+    area : ?NewsArea__370562932;
+    coverUrl : ?Text;
+    createdAt : Int;
+    en : ?NewsLang__310562415;
+    id : Nat;
+    publishedAt : Int;
+    slug : Text;
+    status : NewsStatus__1011365764;
+    sv : NewsLang__310562415;
+    updatedAt : Int
+  };
+type Node__400757006<K, V> =
+  {#internal : Internal__617616743<K, V>; #leaf : Leaf__911158411<K, V>};
+type Node__554844541<T> =
+  {
+    var next : ?Node__554844541<T>;
+    var previous : ?Node__554844541<T>;
+    value : T
+  };
+type OldActor__457083945 = {};
+type OldConfig__465261746 =
+  {
+    var contact : ContactInfo__626293382;
+    var homeDraft : OldHome__78915393;
+    var homePublished : OldHome__78915393;
+    var seo : SeoSettings__255036104;
+    var seoPublishedAt : ?Int;
+    var seoUpdatedAt : Int;
+    var site : SiteSettings__741116801
+  };
+type OldConfig__820579487 =
+  {
+    var contact : ContactInfo__488718445;
+    var homeDraft : OldHome__927408675;
+    var homePublished : OldHome__927408675;
+    var seo : SeoSettings__395923986;
+    var seoPublishedAt : ?Int;
+    var seoUpdatedAt : Int;
+    var site : SiteSettings__137549930
+  };
+type OldHome__78915393 =
+  {
+    hero : HomeHero__668116049;
+    industries : HomeSection__229154054;
+    security : HomeSection__229154054;
+    services : HomeSection__229154054
+  };
+type OldHome__927408675 =
+  {
+    hero : HomeHero__775564635;
+    industries : HomeSection__686706468;
+    products :
+      {
+        en : HomeHead__968439243;
+        items : [OldProduct__1012298489];
+        sv : HomeHead__968439243
+      };
+    security : HomeSection__686706468;
+    services : HomeSection__686706468
+  };
+type OldMessage__518244592 =
+  {
+    adminNote : ?Text;
+    area : Area__18292565;
+    company : ?Text;
+    createdAt : Int;
+    email : Text;
+    id : Nat;
+    lang : Lang__196210038;
+    message : Text;
+    name : Text;
+    phone : ?Text;
+    status : Status__245732268
+  };
+type OldProduct__1012298489 =
+  {
+    background : Text;
+    en : ProductText__160384301;
+    icon : Text;
+    status : ProductStatus__718920127;
+    sv : ProductText__160384301;
+    url : Text
+  };
+type ProductItem__371730364 =
+  {
+    background : Text;
+    en : ProductText__28818384;
+    icon : Text;
+    status : {#beta; #live; #soon};
+    sv : ProductText__28818384;
+    url : Text
+  };
+type ProductItem__671756972 =
+  {
+    background : Text;
+    en : ProductText__924047381;
+    icon : Text;
+    image : Text;
+    status : ProductStatus__263704520;
+    sv : ProductText__924047381;
+    url : Text
+  };
+type ProductSection__164331184 =
+  {
+    en : HomeHead__158241083;
+    items : [ProductItem__371730364];
+    sv : HomeHead__158241083
+  };
+type ProductSection__658083926 =
+  {
+    en : HomeHead__113574257;
+    items : [ProductItem__671756972];
+    sv : HomeHead__113574257
+  };
+type ProductStatus__263704520 = {#beta; #live; #soon};
+type ProductStatus__718920127 = {#beta; #live; #soon};
+type ProductText__160384301 = {cta : Text; text : Text; title : Text};
+type ProductText__28818384 = {cta : Text; text : Text; title : Text};
+type ProductText__924047381 = {cta : Text; text : Text; title : Text};
+type Queue__74118042<T> =
+  {
+    var back : ?Node__554844541<T>;
+    var front : ?Node__554844541<T>;
+    var size : Nat__428897543
+  };
+type Queue__782403922<T> = Queue__74118042<T>;
+type Reply__1042997391 = {at : Int; body : Text; subject : Text};
+type Reply__772933021 = {at : Int; body : Text; subject : Text};
+type SeoLang__24869383 =
+  {
+    canonicalBaseUrl : Text;
+    indexable : Bool;
+    keywords : ?Text;
+    metaDescription : Text;
+    ogDescription : ?Text;
+    ogImageUrl : Text;
+    ogTitle : ?Text;
+    title : Text
+  };
+type SeoLang__344585535 =
+  {
+    canonicalBaseUrl : Text;
+    indexable : Bool;
+    keywords : ?Text;
+    metaDescription : Text;
+    ogDescription : ?Text;
+    ogImageUrl : Text;
+    ogTitle : ?Text;
+    title : Text
+  };
+type SeoLang__886282674 =
+  {
+    canonicalBaseUrl : Text;
+    indexable : Bool;
+    keywords : ?Text;
+    metaDescription : Text;
+    ogDescription : ?Text;
+    ogImageUrl : Text;
+    ogTitle : ?Text;
+    title : Text
+  };
+type SeoLang__955489098 =
+  {
+    canonicalBaseUrl : Text;
+    indexable : Bool;
+    keywords : ?Text;
+    metaDescription : Text;
+    ogDescription : ?Text;
+    ogImageUrl : Text;
+    ogTitle : ?Text;
+    title : Text
+  };
+type SeoSettings__184274619 =
+  {
+    bingVerification : ?Text;
+    en : SeoLang__886282674;
+    googleVerification : ?Text;
+    logoUrl : Text;
+    organisationName : Text;
+    sameAs : [Text];
+    sv : SeoLang__886282674
+  };
+type SeoSettings__255036104 =
+  {
+    bingVerification : ?Text;
+    en : SeoLang__344585535;
+    googleVerification : ?Text;
+    logoUrl : Text;
+    organisationName : Text;
+    sameAs : [Text];
+    sv : SeoLang__344585535
+  };
+type SeoSettings__395923986 =
+  {
+    bingVerification : ?Text;
+    en : SeoLang__955489098;
+    googleVerification : ?Text;
+    logoUrl : Text;
+    organisationName : Text;
+    sameAs : [Text];
+    sv : SeoLang__955489098
+  };
+type SeoSettings__635281227 =
+  {
+    bingVerification : ?Text;
+    en : SeoLang__24869383;
+    googleVerification : ?Text;
+    logoUrl : Text;
+    organisationName : Text;
+    sameAs : [Text];
+    sv : SeoLang__24869383
+  };
+type SiteSettings__137549930 =
+  {responseTime : {en : Text; sv : Text}; retentionMonths : Nat};
+type SiteSettings__700530780 =
+  {responseTime : {en : Text; sv : Text}; retentionMonths : Nat};
+type SiteSettings__741116801 =
+  {responseTime : {en : Text; sv : Text}; retentionMonths : Nat};
+type SiteSettings__890356000 =
+  {responseTime : {en : Text; sv : Text}; retentionMonths : Nat};
+type Status__230885163 = {#handled; #new; #read};
+type Status__245732268 = {#handled; #new; #read};
+type Status__715867526 = {#handled; #new; #read};
+{
+  "20261124_180000" : OldActor__457083945 -> NewActor__357301842;
+  "20261127_120000" :
+    (old : {config : OldConfig__465261746}) ->
+      {config : NewConfig__1008279223};
+  "20261207_230000" :
+    (old : {
+             config : OldConfig__820579487;
+             messages : Map__325781230<Nat, OldMessage__518244592>
+           }) ->
+      {
+        config : NewConfig__509671982;
+        mail : MailState__558395326;
+        messages : Map__325781230<Nat, NewMessage__367069953>
+      }
+}
+actor  {
+  stable admins :
+    {var root : Node__400757006<Principal, Int>; var size : Nat__428897543};
+  stable config :
+    {
+      var contact : ContactInfo__214366813;
+      var homeDraft : HomeContent__875029434;
+      var homePublished : HomeContent__875029434;
+      var seo : SeoSettings__184274619;
+      var seoPublishedAt : ?Int;
+      var seoUpdatedAt : Int;
+      var site : SiteSettings__700530780
+    };
+  stable counters : {var nextMessageId : Nat; var nextNewsId : Nat};
+  stable form :
+    {
+      recent : Queue__782403922<Int>;
+      var secret : Blob;
+      usedTokens : Map__325781230<Text, Int>
+    };
+  stable mail :
+    {
+      var lastError : ?{at : Int; text : Text};
+      var notifyTo : Text;
+      var relayKey : Text;
+      var relayUrl : Text;
+      var signature : Text;
+      var signatureImageUrl : Text
+    };
+  stable messages :
+    {
+      var root : Node__400757006<Nat, Message__136060508>;
+      var size : Nat__428897543
+    };
+  stable news :
+    {
+      var root : Node__400757006<Nat, News__592471817>;
+      var size : Nat__428897543
+    }
+};
