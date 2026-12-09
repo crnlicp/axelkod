@@ -87,7 +87,7 @@ const sv = {
     tabs: { hero: "Hero", services: "Vad vi gör", products: "Produkter", security: "Säkerhetslager", industries: "Branscher" },
     product: { status: "Status", statuses: { live: "Lanserad", beta: "Beta", soon: "Kommer snart" } as Record<string, string>, url: "Länk", urlHint: "https://… Tomt = kontaktformuläret.", cta: "Knapptext",
       background: "Bakgrund", backgroundHint: "Animerad simulering bakom kortets text.", noBackground: "Ingen", preview: "Förhandsvisning",
-      image: "Bakgrundsbild", imageHint: "Uppladdad bild bakom kortets text (PNG, JPEG eller WebP).", uploadImage: "Välj fil", dropImage: "Dra och släpp en bild här", removeImage: "Ta bort bild", uploading: "Laddar upp…",
+      image: "Bakgrundsbild", imageHint: "Visas längst ned i kortet (till höger på ett brett kort), i stället för bakgrundsanimationen.", uploadImage: "Välj fil", dropImage: "Dra och släpp en bild här", removeImage: "Ta bort bild", uploading: "Laddar upp…",
       imageFailed: (m: string) => `Kunde inte ladda upp bilden: ${m}` },
     hero: {
       text: "Text", words: "Rubrikens ord (en rad per ord, högst 4)", word: (n: number) => `Ord ${n}`, addWord: "Lägg till ord",
@@ -273,7 +273,7 @@ const en: AdminDict = {
     tabs: { hero: "Hero", services: "What we do", products: "Products", security: "Security layers", industries: "Industries" },
     product: { status: "Status", statuses: { live: "Live", beta: "Beta", soon: "Coming soon" }, url: "Link", urlHint: "https://… Empty = the contact form.", cta: "Button text",
       background: "Background", backgroundHint: "Animated simulation behind the card's text.", noBackground: "None", preview: "Preview",
-      image: "Background image", imageHint: "Uploaded picture behind the card's text (PNG, JPEG or WebP).", uploadImage: "Choose file", dropImage: "Drag and drop an image here", removeImage: "Remove image", uploading: "Uploading…",
+      image: "Background image", imageHint: "Shown at the bottom of the card (on the right of a wide card), instead of the background animation.", uploadImage: "Choose file", dropImage: "Drag and drop an image here", removeImage: "Remove image", uploading: "Uploading…",
       imageFailed: (m) => `Could not upload the image: ${m}` },
     hero: {
       text: "Text", words: "Headline words (one line each, at most 4)", word: (n) => `Word ${n}`, addWord: "Add word",

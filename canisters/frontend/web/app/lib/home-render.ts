@@ -166,15 +166,15 @@ export function productCardHtml(it: ProductItem, lang: Lang, wide: boolean): str
   const badge = `<span class="product-badge" data-status="${st}">${STATUS[lang][st]}</span>`;
   const body = `<div><div class="flex flex-wrap items-center gap-4"><span class="${TILE}">${iconSvg(it.icon, "h-6 w-6")}</span>${badge}</div><h3 class="mt-6 text-4xl uppercase">${esc(t.title)}</h3><p class="mt-3 max-w-2xl text-lg text-muted">${esc(t.text)}</p></div>`;
   const cta = (cls: string) => `<a href="${href}"${ext} class="btn btn-primary ${cls}">${esc(t.cta)} ${ARROW}</a>`;
-  // An uploaded picture sits behind everything else (only this site's /uploads/, as the canister enforces).
-  const img = it.image.startsWith("/uploads/") ? `<img src="${esc(it.image)}" alt="" loading="lazy" decoding="async" class="product-image" aria-hidden="true">` : "";
-  const imgCls = img ? " product-card--img" : "";
-  // A background simulation (lib/product-sims) fills the card around the copy: beside
-  // it on a wide card, under it on a narrow one (container queries in app.css).
-  if (it.background) {
-    return `<li data-reveal class="spotlight gradient-border glass product-card--sim${imgCls} relative overflow-hidden">${img}<div class="product-sim absolute inset-0" data-sim="${esc(it.background)}" data-lang="${lang}" aria-hidden="true"></div><div class="product-copy flex flex-col items-start">${body}${cta("mt-7")}</div><div class="product-sim-room" aria-hidden="true"></div></li>`;
+  // A background (an uploaded picture, else a simulation from lib/product-sims) fills the
+  // card around the copy: beside it on a wide card, under it on a narrow one (container
+  // queries in app.css). Only this site's /uploads/ images, as the canister enforces.
+  const img = it.image.startsWith("/uploads/") ? `<img src="${esc(it.image)}" alt="" loading="lazy" decoding="async" class="product-image absolute" aria-hidden="true">` : "";
+  if (img || it.background) {
+    const media = img || `<div class="product-sim absolute inset-0" data-sim="${esc(it.background)}" data-lang="${lang}" aria-hidden="true"></div>`;
+    return `<li data-reveal class="spotlight gradient-border glass product-card--sim${img ? " product-card--img" : ""} relative overflow-hidden">${media}<div class="product-copy flex flex-col items-start">${body}${cta("mt-7")}</div><div class="product-sim-room" aria-hidden="true"></div></li>`;
   }
-  return `<li data-reveal class="spotlight gradient-border glass${imgCls} relative overflow-hidden p-8${wide ? " lg:grid lg:grid-cols-[1fr_auto] lg:items-center lg:gap-12" : ""}">${img}${body}${cta("mt-7 lg:mt-0")}</li>`;
+  return `<li data-reveal class="spotlight gradient-border glass relative overflow-hidden p-8${wide ? " lg:grid lg:grid-cols-[1fr_auto] lg:items-center lg:gap-12" : ""}">${img}${body}${cta("mt-7 lg:mt-0")}</li>`;
 }
 
 export function productsHtml(s: ProductSection, lang: Lang): string {
