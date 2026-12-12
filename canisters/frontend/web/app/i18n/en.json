@@ -30,7 +30,9 @@
     "homeTitle": "Axelkod AB – Software, cyber security and supply chain",
     "homeDescription": "Axelkod AB in Mölndal, Sweden, builds software, advises on cyber security and runs secure supply chains, including vehicle spare parts. Get in touch to learn more.",
     "privacyTitle": "Privacy notice – Axelkod AB",
-    "privacyDescription": "How Axelkod AB handles personal data sent through the contact form."
+    "privacyDescription": "How Axelkod AB handles personal data sent through the contact form.",
+    "aboutTitle": "About us – Axelkod AB",
+    "aboutDescription": "Get to know Axelkod AB in Mölndal, Sweden: who we are, what we do and how we work."
   },
   "hero": {
     "scroll": "Scroll down"
@@ -44,6 +46,7 @@
     "company": "Axelkod AB",
     "city": "Mölndal, Sweden",
     "privacy": "Privacy notice",
+    "about": "About us",
     "rights": "All rights reserved.",
     "orgNumber": "Reg. no.",
     "tagline": "Parts, code and security from Mölndal.",

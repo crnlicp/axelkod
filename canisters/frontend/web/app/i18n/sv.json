@@ -30,7 +30,9 @@
     "homeTitle": "Axelkod AB – Mjukvara, cybersäkerhet och leveranskedja",
     "homeDescription": "Axelkod AB i Mölndal utvecklar mjukvara, ger råd inom cybersäkerhet och bygger säkra leveranskedjor, även för fordonsreservdelar. Kontakta oss så berättar vi mer.",
     "privacyTitle": "Integritetspolicy – Axelkod AB",
-    "privacyDescription": "Så hanterar Axelkod AB personuppgifter som skickas via kontaktformuläret."
+    "privacyDescription": "Så hanterar Axelkod AB personuppgifter som skickas via kontaktformuläret.",
+    "aboutTitle": "Om oss – Axelkod AB",
+    "aboutDescription": "Lär känna Axelkod AB i Mölndal: vilka vi är, vad vi gör och hur vi arbetar."
   },
   "hero": {
     "scroll": "Scrolla vidare"
@@ -44,6 +46,7 @@
     "company": "Axelkod AB",
     "city": "Mölndal",
     "privacy": "Integritetspolicy",
+    "about": "Om oss",
     "rights": "Alla rättigheter förbehållna.",
     "orgNumber": "Org.nr",
     "tagline": "Delar, kod och säkerhet från Mölndal.",

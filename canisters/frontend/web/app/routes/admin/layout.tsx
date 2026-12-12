@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { ToastProvider } from "../../admin/toast";
 import { AdminLangProvider, useAdminLang, type AdminLang } from "../../admin/i18n";
 import { AdminCtx, useSession, type AdminContext } from "../../admin/session";
-import { IconArrowRight, IconChart, IconCheck, IconHome, IconCompany, IconCopy, IconLock, IconLogout, IconMail, IconMenu, IconNews, IconSearch, IconSliders } from "../../components/Icons";
+import { IconArrowRight, IconChart, IconCheck, IconHome, IconCompany, IconPerson, IconCopy, IconLock, IconLogout, IconMail, IconMenu, IconNews, IconSearch, IconSliders } from "../../components/Icons";
 import { LogoSymbol } from "../../components/Logo";
 
 export function meta() {
@@ -98,6 +98,7 @@ function siteNav(t: ReturnType<typeof useAdminLang>["t"], unread: number | null)
     { to: "/admin", end: true, label: t.nav.overview, icon: IconChart },
     { to: "/admin/inbox", label: t.nav.inbox, icon: IconMail, badge: unread },
     { to: "/admin/home", label: t.nav.home, icon: IconHome },
+    { to: "/admin/about", label: t.nav.about, icon: IconPerson },
     { to: "/admin/news", label: t.nav.news, icon: IconNews },
     { to: "/admin/contact", label: t.nav.contact, icon: IconCompany },
     { to: "/admin/seo", label: t.nav.seo, icon: IconSearch },

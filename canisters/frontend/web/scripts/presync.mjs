@@ -45,7 +45,10 @@ const newsJson = (n) =>
 
 function texts() {
   const read = (l) => JSON.parse(readFileSync(resolve(here, `../app/i18n/${l}.json`), "utf8"));
-  const t = (j) => ({ privacyTitle: j.seo.privacyTitle, privacyDescription: j.seo.privacyDescription, locale: j.locale });
+  const t = (j) => ({
+    privacyTitle: j.seo.privacyTitle, privacyDescription: j.seo.privacyDescription,
+    aboutTitle: j.seo.aboutTitle, aboutDescription: j.seo.aboutDescription, locale: j.locale,
+  });
   return { sv: t(read("sv")), en: t(read("en")) };
 }
 
@@ -59,8 +62,8 @@ function cspFor(headers, key) {
 async function bake() {
   if (!backendId) throw new Error("presync: ICP_CLI_CID_SITE not set");
   const backend = Actor.createActor(idlFactory, { agent: await agent(), canisterId: backendId });
-  // Deploys bake the published home sections (drafts go live via Publish).
-  const [cfg, news, home] = await Promise.all([backend.getPublicConfig(), backend.publishedNews(), backend.getHome()]);
+  // Deploys bake the published home sections and about page (drafts go live via Publish).
+  const [cfg, news, home, about] = await Promise.all([backend.getPublicConfig(), backend.publishedNews(), backend.getHome(), backend.getAbout()]);
   const c = cfg.contact;
   const data = clean({
     sv: lang(cfg.seo.sv),
@@ -75,7 +78,7 @@ async function bake() {
   const read = (key) => readFileSync(join(out, key), "utf8");
   const pages = Object.fromEntries(SITE_PAGES.map((p) => [p.key, read(p.key)]));
   const templates = { sv: read(TEMPLATE.sv.key), en: read(TEMPLATE.en.key) };
-  const result = bakeSite({ data, news: news.map(newsJson), home, texts: texts(), today: new Date().toISOString().slice(0, 10), pages, templates });
+  const result = bakeSite({ data, news: news.map(newsJson), home, about, texts: texts(), today: new Date().toISOString().slice(0, 10), pages, templates });
 
   const headersFile = join(out, "_headers");
   const headers = readFileSync(headersFile, "utf8");

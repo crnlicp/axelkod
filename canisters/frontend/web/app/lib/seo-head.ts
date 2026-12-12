@@ -5,7 +5,7 @@
 // the same values the HTML was baked with.
 
 export type Lang = "sv" | "en";
-export type SeoPage = "home" | "privacy" | "news" | "article";
+export type SeoPage = "home" | "privacy" | "about" | "news" | "article";
 
 /** A news list or article page: its own title/description/paths (baked per file). */
 export type SeoDoc = {
@@ -41,7 +41,7 @@ export type SeoData = {
 };
 
 /** Fixed per-page texts that are not admin-editable (from the i18n files). */
-export type PageTexts = Record<Lang, { privacyTitle: string; privacyDescription: string; locale: string }>;
+export type PageTexts = Record<Lang, { privacyTitle: string; privacyDescription: string; aboutTitle: string; aboutDescription: string; locale: string }>;
 
 export type HeadTag =
   | { tag: "title"; text: string }
@@ -49,9 +49,10 @@ export type HeadTag =
   | { tag: "link"; attrs: Record<string, string> }
   | { tag: "script"; attrs: { type: string; id?: string }; json: string };
 
-export const PATHS: Record<"home" | "privacy", Record<Lang, string>> = {
+export const PATHS: Record<"home" | "privacy" | "about", Record<Lang, string>> = {
   home: { sv: "/", en: "/en/" },
   privacy: { sv: "/integritet", en: "/en/privacy" },
+  about: { sv: "/om-oss", en: "/en/about" },
 };
 
 /** Files Publish rewrites, keyed by the URL they are fetched from. */
@@ -60,6 +61,8 @@ export const PAGE_FILES: Array<{ page: SeoPage; lang: Lang; url: string; key: st
   { page: "home", lang: "en", url: "/en/", key: "/en/index.html" },
   { page: "privacy", lang: "sv", url: "/integritet", key: "/integritet.html" },
   { page: "privacy", lang: "en", url: "/en/privacy", key: "/en/privacy.html" },
+  { page: "about", lang: "sv", url: "/om-oss", key: "/om-oss.html" },
+  { page: "about", lang: "en", url: "/en/about", key: "/en/about.html" },
 ];
 
 export const START = '<meta name="x-seo" content="start"/>';
@@ -84,8 +87,8 @@ export function seoTags(data: SeoData, page: SeoPage, lang: Lang, texts: PageTex
   if (page === "news" || page === "article") return docTags(data, lang, texts);
   const s = data[lang];
   const isHome = page === "home";
-  const title = isHome ? s.title : texts[lang].privacyTitle;
-  const description = isHome ? s.metaDescription : texts[lang].privacyDescription;
+  const title = isHome ? s.title : page === "about" ? texts[lang].aboutTitle : texts[lang].privacyTitle;
+  const description = isHome ? s.metaDescription : page === "about" ? texts[lang].aboutDescription : texts[lang].privacyDescription;
   const canonical = url(s.canonicalBaseUrl, PATHS[page][lang]);
   const meta = (attrs: Record<string, string>): HeadTag => ({ tag: "meta", attrs });
 
@@ -240,7 +243,7 @@ export function replaceSeoRegion(html: string, data: SeoData, page: SeoPage, lan
 export type SitemapExtra = { paths: Partial<Record<Lang, string>>; lastmod?: string };
 
 export function sitemapXml(data: SeoData, lastmod: string, extra: SitemapExtra[] = []): string {
-  const pages: Array<"home" | "privacy"> = ["home", "privacy"];
+  const pages: Array<"home" | "privacy" | "about"> = ["home", "privacy", "about"];
   const more = extra.flatMap((e) =>
     (["sv", "en"] as const)
       .filter((lang) => e.paths[lang] && data[lang].indexable)

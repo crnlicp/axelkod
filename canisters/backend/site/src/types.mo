@@ -253,4 +253,10 @@ module {
   public type HomeContent = {
     hero : HomeHero; services : HomeSection; security : HomeSection; industries : HomeSection; products : ProductSection;
   };
+
+  /// About-us page, per language. `body` is the same safe Markdown subset as news.
+  public type AboutLang = { title : Text; intro : Text; body : Text };
+  public type AboutContent = { sv : AboutLang; en : AboutLang };
+  /// Edited as a draft, copied to `published` by Publish (like the home sections).
+  public type AboutState = { var draft : AboutContent; var published : AboutContent };
 };

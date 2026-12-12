@@ -30,6 +30,7 @@ export function SiteFooter({ lang, page }: { lang: Lang; page: Page | null }) {
             {NAV_SECTIONS.map((k) => (
               <li key={k}><a href={anchor(t.anchors[k])} className="text-fg no-underline hover:text-accent">{t.nav[k]}</a></li>
             ))}
+            <li><Link to={PATHS.about[lang]} className="text-fg no-underline hover:text-accent">{t.footer.about}</Link></li>
             <li><Link to={PATHS.privacy[lang]} className="text-fg no-underline hover:text-accent">{t.footer.privacy}</Link></li>
             <li><Link to={switchTo} reloadDocument={page === "article"} hrefLang={other} lang={other} className="text-fg no-underline hover:text-accent">{t.langSwitch.label}</Link></li>
           </ul>

@@ -5,5 +5,5 @@ import type { Config } from "@react-router/dev/config";
 export default {
   ssr: false,
   // /nyheter/__template is copied per article (scripts/presync.mjs, Publish).
-  prerender: ["/", "/en", "/integritet", "/en/privacy", "/404", "/nyheter", "/en/news", "/nyheter/__template", "/en/news/__template"],
+  prerender: ["/", "/en", "/integritet", "/en/privacy", "/om-oss", "/en/about", "/404", "/nyheter", "/en/news", "/nyheter/__template", "/en/news/__template"],
 } satisfies Config;

@@ -14,6 +14,7 @@ export const DEFAULT_RETENTION_MONTHS = 12;
 export const PATHS = {
   home: { sv: "/", en: "/en/" },
   privacy: { sv: "/integritet", en: "/en/privacy" },
+  about: { sv: "/om-oss", en: "/en/about" },
   news: { sv: "/nyheter", en: "/en/news" },
 } as const;
 /** "article" pages have per-article paths (see otherLangPath in seo.ts). */

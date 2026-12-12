@@ -30,8 +30,14 @@ export const DEFAULT_SEO: SeoData = {
 };
 
 export const PAGE_TEXTS: PageTexts = {
-  sv: { privacyTitle: dict("sv").seo.privacyTitle, privacyDescription: dict("sv").seo.privacyDescription, locale: dict("sv").locale },
-  en: { privacyTitle: dict("en").seo.privacyTitle, privacyDescription: dict("en").seo.privacyDescription, locale: dict("en").locale },
+  sv: {
+    privacyTitle: dict("sv").seo.privacyTitle, privacyDescription: dict("sv").seo.privacyDescription,
+    aboutTitle: dict("sv").seo.aboutTitle, aboutDescription: dict("sv").seo.aboutDescription, locale: dict("sv").locale,
+  },
+  en: {
+    privacyTitle: dict("en").seo.privacyTitle, privacyDescription: dict("en").seo.privacyDescription,
+    aboutTitle: dict("en").seo.aboutTitle, aboutDescription: dict("en").seo.aboutDescription, locale: dict("en").locale,
+  },
 };
 
 export function toSeoData(seo: SeoSettings, contact: PublicConfig["contact"]): SeoData {

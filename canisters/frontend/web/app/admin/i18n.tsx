@@ -31,7 +31,7 @@ const sv = {
   imagePreview: "Förhandsvisning av bilden", imageBroken: "Bilden kunde inte visas. Kontrollera adressen.",
   imageTooBig: "Bilden är större än 1,9 MB.",
   nav: {
-    label: "Admin", overview: "Översikt", inbox: "Inkorg", home: "Startsida", news: "Nyheter", contact: "Kontaktuppgifter", seo: "SEO", settings: "Inställningar",
+    label: "Admin", overview: "Översikt", inbox: "Inkorg", home: "Startsida", about: "Om oss", news: "Nyheter", contact: "Kontaktuppgifter", seo: "SEO", settings: "Inställningar",
     unread: (n: number) => `${n} olästa`, signOut: "Logga ut", language: "Språk", menu: "Meny", viewSite: "Visa webbplatsen",
   },
   login: {
@@ -79,6 +79,10 @@ const sv = {
     text: "Text", english: "Engelsk version", heading: "Rubrik", excerpt: "Ingress (visas på korten)", body: "Brödtext",
     bodyHint: "Tom rad = nytt stycke · ## Rubrik · - lista · 1. lista · > citat · **fet** · *kursiv* · [länk](https://…)",
     alt: "Bildtext för omslagsbilden (alt)", previewOf: (l: string) => `Förhandsvisning (${l})`, removeCover: "Ta bort bild",
+  },
+  about: {
+    title: "Om oss", intro: "Texten på sidan Om oss (/om-oss). Spara först, publicera sedan för att uppdatera webbplatsen.",
+    heading: "Rubrik", lead: "Ingress",
   },
   home: {
     title: "Startsida", intro: "Texter, ikoner och kort i startsidans sektioner. Spara först, publicera sedan för att uppdatera webbplatsen.",
@@ -217,7 +221,7 @@ const en: AdminDict = {
   imagePreview: "Image preview", imageBroken: "The image could not be shown. Check the address.",
   imageTooBig: "The image is larger than 1.9 MB.",
   nav: {
-    label: "Admin", overview: "Overview", inbox: "Inbox", home: "Home page", news: "News", contact: "Contact details", seo: "SEO", settings: "Settings",
+    label: "Admin", overview: "Overview", inbox: "Inbox", home: "Home page", about: "About us", news: "News", contact: "Contact details", seo: "SEO", settings: "Settings",
     unread: (n) => `${n} unread`, signOut: "Sign out", language: "Language", menu: "Menu", viewSite: "View website",
   },
   login: {
@@ -265,6 +269,10 @@ const en: AdminDict = {
     text: "Text", english: "English version", heading: "Title", excerpt: "Lead (shown on the cards)", body: "Body",
     bodyHint: "Blank line = new paragraph · ## Heading · - list · 1. list · > quote · **bold** · *italic* · [link](https://…)",
     alt: "Cover image description (alt)", previewOf: (l) => `Preview (${l})`, removeCover: "Remove image",
+  },
+  about: {
+    title: "About us", intro: "The text on the About us page (/en/about). Save first, then publish to update the website.",
+    heading: "Title", lead: "Lead",
   },
   home: {
     title: "Home page", intro: "Texts, icons and cards in the home page sections. Save first, then publish to update the website.",

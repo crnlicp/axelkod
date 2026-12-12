@@ -7,6 +7,7 @@ import type { Site } from "../bindings/site";
 import { fromBackend, goneHtml, replaceRegion, TEMPLATE } from "../lib/news-render";
 import { replaceSeoRegion } from "../lib/seo-head";
 import { PAGE_TEXTS, toSeoData } from "../lib/seo";
+import type { AboutContent } from "../lib/about-render";
 import type { HomeContent } from "../lib/home-render";
 import { bakeSite, SITE_PAGES } from "../lib/site-bake";
 import { assetsActor, listAssetKeys, MAX_UPLOAD_BYTES, type UploadAsset } from "./assets";
@@ -33,9 +34,10 @@ async function fetchPage(url: string, okStatus = true) {
 }
 
 export async function publishSeo(backend: Site, identity: Identity): Promise<bigint> {
-  const [cfg, news, home] = await Promise.all([backend.getPublicConfig(), backend.publishedNews(), backend.adminGetHome()]);
-  // Publish bakes the draft home sections; markSeoPublished then makes them the live copy.
+  const [cfg, news, home, about] = await Promise.all([backend.getPublicConfig(), backend.publishedNews(), backend.adminGetHome(), backend.adminGetAbout()]);
+  // Publish bakes the draft home sections and about page; markSeoPublished then makes them the live copy.
   if (home.__kind__ === "err") throw new Error(home.err.__kind__);
+  if (about.__kind__ === "err") throw new Error(about.err.__kind__);
   const live = await Promise.all(SITE_PAGES.map(async (p) => [p.key, await fetchPage(p.url)] as const));
   const tplSv = await fetchPage(TEMPLATE.sv.url);
   const tplEn = await fetchPage(TEMPLATE.en.url);
@@ -43,6 +45,7 @@ export async function publishSeo(backend: Site, identity: Identity): Promise<big
     data: toSeoData(cfg.seo, cfg.contact),
     news: news.map(fromBackend),
     home: home.ok as HomeContent,
+    about: about.ok as AboutContent,
     texts: PAGE_TEXTS,
     today: new Date().toISOString().slice(0, 10),
     pages: Object.fromEntries(live.map(([k, v]) => [k, v.html])),

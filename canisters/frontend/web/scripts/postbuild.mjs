@@ -18,7 +18,7 @@ for (const [dir, lang] of [["nyheter", "sv"], ["en/news", "en"]]) {
   renameSync(join(out, dir, "__template", "index.html"), join(out, "_tpl", `article-${lang}.html`));
   rmdirSync(join(out, dir, "__template"));
 }
-for (const page of ["integritet", "en/privacy", "404", "nyheter", "en/news"]) {
+for (const page of ["integritet", "en/privacy", "om-oss", "en/about", "404", "nyheter", "en/news"]) {
   renameSync(join(out, page, "index.html"), join(out, `${page}.html`));
   rmdirSync(join(out, page));
 }

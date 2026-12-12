@@ -377,7 +377,7 @@ const when = (t: AdminDict, ns?: bigint) => (ns ? new Date(Number(ns / 1_000_000
 
 /** Publishes the whole site (same as the SEO page), so home edits can go live from here.
  *  Unsaved edits on the open tab are saved first; a failed save stops the publish. */
-function PublishBar({ t, dirty, saves, onSave }: { t: AdminDict; dirty: boolean; saves: number; onSave: () => Promise<boolean> }) {
+export function PublishBar({ t, dirty, saves, onSave }: { t: AdminDict; dirty: boolean; saves: number; onSave: () => Promise<boolean> }) {
   const { actor, identity } = useAdmin();
   const x = t.seo;
   const [times, setTimes] = useState<{ updatedAt: bigint; publishedAt?: bigint } | null>(null);

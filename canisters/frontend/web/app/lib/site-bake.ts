@@ -1,5 +1,6 @@
 // Everything baked into the static site from backend data, in one pure function:
 // used by the deploy-time bake (scripts/presync.mjs) and by Publish in the admin.
+import { aboutHtml, aboutRegion, type AboutContent } from "./about-render.ts";
 import { HOME_KEYS, homeHtml, homeRegion, type HomeContent } from "./home-render.ts";
 import { articleDoc, articleHtml, articleKey, cardsHtml, forLang, listDoc, NEWS_LIST, replaceRegion, type Lang, type NewsJson } from "./news-render.ts";
 import { PAGE_FILES, replaceSeoRegion, robotsTxt, sitemapXml, type PageTexts, type SeoData, type SeoPage } from "./seo-head.ts";
@@ -15,6 +16,7 @@ export type BakeInput = {
   data: SeoData;
   news: NewsJson[];
   home: HomeContent;
+  about: AboutContent;
   texts: PageTexts;
   today: string; // YYYY-MM-DD
   pages: Record<string, string>; // SITE_PAGES key -> current HTML
@@ -34,6 +36,7 @@ export function bakeSite(i: BakeInput): { files: BakedFile[]; sitemap: string; r
       html = replaceRegion(html, `news-cards-${p.lang}`, cardsHtml(i.news, p.lang, 3));
       for (const key of HOME_KEYS) html = replaceRegion(html, homeRegion(key, p.lang), homeHtml(i.home, key, p.lang));
     }
+    if (p.page === "about") html = replaceRegion(html, aboutRegion(p.lang), aboutHtml(i.about, p.lang));
     if (p.page === "news") html = replaceRegion(html, `news-list-${p.lang}`, cardsHtml(i.news, p.lang));
     files.push({ key: p.key, html, article: false });
   }

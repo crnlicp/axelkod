@@ -89,6 +89,11 @@ type Result_3 =
    err: Error;
    ok;
  };
+type Result_20 = 
+ variant {
+   err: Error;
+   ok: HomeContent;
+ };
 type Result_2 = 
  variant {
    err: SubmitError;
@@ -97,47 +102,47 @@ type Result_2 =
 type Result_19 = 
  variant {
    err: Error;
-   ok: HomeContent;
+   ok: vec News;
  };
 type Result_18 = 
  variant {
    err: Error;
-   ok: vec News;
- };
-type Result_17 = 
- variant {
-   err: Error;
    ok: text;
  };
-type Result_16 = 
+type Result_17 = 
  variant {
    err: SubmitError;
    ok: text;
  };
-type Result_15 = 
+type Result_16 = 
  variant {
    err: Error;
    ok: SeoState;
  };
-type Result_14 = 
+type Result_15 = 
  variant {
    err: Error;
    ok: vec AdminView;
  };
-type Result_13 = 
+type Result_14 = 
  variant {
    err: Error;
    ok: MessagePage;
  };
-type Result_12 = 
+type Result_13 = 
  variant {
    err: Error;
    ok: int;
  };
-type Result_11 = 
+type Result_12 = 
  variant {
    err: Error;
    ok: Reply;
+ };
+type Result_11 = 
+ variant {
+   err: Error;
+   ok: AboutContent;
  };
 type Result_10 = 
  variant {
@@ -438,37 +443,41 @@ type ContactInfo =
 type Backend = 
  service {
    addAdmin: (p: principal) -> (Result_3);
-   adminGetHome: () -> (Result_19) query;
-   adminListNews: () -> (Result_18) query;
+   adminGetAbout: () -> (Result_11) query;
+   adminGetHome: () -> (Result_20) query;
+   adminListNews: () -> (Result_19) query;
    createNews: (input: NewsInput) -> (Result);
    deleteMessage: (id: nat) -> (Result_3);
    deleteNews: (id: nat) -> (Result_3);
-   exportMessagesCsv: () -> (Result_17) query;
+   exportMessagesCsv: () -> (Result_18) query;
+   /// The published page, as baked into the site.
+   getAbout: () -> (AboutContent) query;
    getContactInfo: () -> (Result_10) query;
-   getFormToken: (nonce: text) -> (Result_16) query;
+   getFormToken: (nonce: text) -> (Result_17) query;
    /// The published sections, as baked into the site.
    getHome: () -> (HomeContent) query;
    getMailSettings: () -> (Result_6) query;
    getNews: (slug: text, lang: Lang) -> (opt NewsArticle) query;
    getPublicConfig: () -> (PublicConfig) query;
-   getSeoSettings: () -> (Result_15) query;
+   getSeoSettings: () -> (Result_16) query;
    getSiteSettings: () -> (Result_4) query;
-   listAdmins: () -> (Result_14) query;
+   listAdmins: () -> (Result_15) query;
    listMessages: (filter: MessageFilter, page: PageRequest) ->
-    (Result_13) query;
+    (Result_14) query;
    listNews: (lang: Lang, offset: nat, limit: nat) -> (NewsPage) query;
    /// Called by the admin UI after Publish has written the SEO files to the frontend.
-   markSeoPublished: () -> (Result_12);
+   markSeoPublished: () -> (Result_13);
    /// All published articles in both languages (public data), for baking pages.
    publishedNews: () -> (vec News) query;
    removeAdmin: (p: principal) -> (Result_3);
    /// Mails `body` (plus the signature) to the sender of message `id` and records it.
-   replyToMessage: (id: nat, subject: text, body: text) -> (Result_11);
+   replyToMessage: (id: nat, subject: text, body: text) -> (Result_12);
    /// Controller-only: clears the global rate-limit window, e.g. after a bot used up
    /// the daily quota (or between local test runs). Single-use tokens stay recorded.
    resetFormLimits: () -> (Result_3);
    /// Sends a short test mail to the notice address.
    sendTestMail: () -> (Result_3);
+   setAbout: (c: AboutContent) -> (Result_11);
    setContactInfo: (c: ContactInfo) -> (Result_10);
    setHomeHero: (hero: HomeHero) -> (Result_9);
    setHomeProducts: (section: ProductSection) -> (Result_8);
@@ -499,5 +508,16 @@ type AdminView =
  record {
    addedAt: int;
    "principal": principal;
+ };
+type AboutLang = 
+ record {
+   body: text;
+   intro: text;
+   title: text;
+ };
+type AboutContent = 
+ record {
+   en: AboutLang;
+   sv: AboutLang;
  };
 service : (firstAdmin: opt principal) -> Backend

@@ -5,7 +5,7 @@ import Auth "../lib/Auth";
 import SettingsLib "../lib/Settings";
 import Types "../types";
 
-mixin (admins : Types.Admins, config : Types.Config) {
+mixin (admins : Types.Admins, config : Types.Config, about : Types.AboutState) {
   public query func getPublicConfig() : async Types.PublicConfig {
     {
       contact = SettingsLib.publicContact(config.contact);
@@ -51,6 +51,7 @@ mixin (admins : Types.Admins, config : Types.Config) {
     config.seoPublishedAt := ?now;
     // Publish baked the draft home sections into the site; they are now the live copy.
     config.homePublished := config.homeDraft;
+    about.published := about.draft;
     #ok(now);
   };
 
